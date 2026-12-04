@@ -96,7 +96,7 @@ The card is hidden when no tip applies (e.g. an easy run at 8 °C without rain o
 
 ## Look and feel
 - Clean, sporty and friendly, **inspired by Strava**; one column, easy to read on a phone or a laptop.
-- Our green as the only accent colour, on white blocks and a very light grey page. White header with the title "DRESS2RUN" in green, bold italic capitals.
+- Our green as the only accent colour, on white blocks and a very light grey page. The search block (header) and the outfit block have a light green background, to stand out; the other blocks are white. Title "DRESS2RUN" in green, bold italic capitals.
 - Font: **Inter** (loaded from Google Fonts; the system font is used if it can't load). Bold titles, big numbers in a light weight.
 - Flat white blocks with a thin grey border and small rounded corners (no shadows); buttons and switches with small rounded corners: green filled when selected, thin grey outline otherwise. Lists are split by thin grey lines.
 - **Line icons instead of emojis** (thin, one colour: green or grey) for the clothing, tips, switches, buttons and weather stats. Only the weather pictures (sun, rain, snow…) stay as emojis, because they read best in colour.

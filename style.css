@@ -4,6 +4,7 @@
   --green: #2e8656;
   --green-dark: #1f6640;
   --green-soft: #e8f5ee;
+  --green-line: #c9e6d5; /* thin lines and borders on the light green blocks */
   --ink: #242428;
   --muted: #6d6d78;
   --line: #e6e6eb;
@@ -62,10 +63,10 @@ p { margin: 0; }
 
 /* ---------- Header (white bar, kept compact) ---------- */
 .hero {
-  background: var(--white);
+  background: var(--green-soft);
   color: var(--ink);
   padding: 10px 0 12px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--green-line);
 }
 
 /* Phone: "Dress2Run" centred, language switch on the right */
@@ -389,7 +390,13 @@ main.wrap { padding-bottom: 32px; }
 
 .stats b { font-weight: 600; }
 
-/* Outfit: the star of the page */
+/* Outfit: the star of the page, on light green like the search block */
+.card.outfit {
+  background: var(--green-soft);
+  border-color: var(--green-line);
+}
+
+.outfit .group { border-top-color: var(--green-line); }
 .outfit-head {
   display: flex;
   flex-wrap: wrap; /* on narrow phones the temperatures drop under the title */
@@ -590,7 +597,7 @@ main.wrap { padding-bottom: 32px; }
 
   .hero {
     grid-area: controls;
-    border: 1px solid var(--line);
+    border: 1px solid var(--green-line);
     border-radius: var(--radius);
     padding: 16px 0;
   }

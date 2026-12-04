@@ -26,21 +26,14 @@ const TEXT = {
     wind: "Vent",
     rain: "Pluie aujourd'hui",
     outfitTitle: "Ta tenue pour courir 🏃",
-    adjusted: (from, to, reasons) => `Ressenti ${from} °C → ajusté à ${to} °C (${reasons})`,
+    adjusted: (from, to, reasons) => `Ressenti ${from} °C → Ajusté à ${to} °C (${reasons})`,
     reasonCold: "frileux",
-    reasonIntense: "séance intense",
+    reasonIntense: "intense",
     forecastTitle: "Prévisions sur 7 jours",
     today: "Aujourd'hui",
     low: "min",
     high: "max",
     groups: { head: "Tête", top: "Haut", hands: "Mains", bottom: "Bas", feet: "Pieds" },
-    bands: [
-      "Ressenti −1 °C et moins",
-      "Ressenti 0 à 4 °C",
-      "Ressenti 5 à 10 °C",
-      "Ressenti 11 à 17 °C",
-      "Ressenti 18 °C et plus",
-    ],
     items: {
       beanie: "Bonnet",
       neckWarmer: "Tour de cou",
@@ -117,21 +110,14 @@ const TEXT = {
     wind: "Wind",
     rain: "Rain today",
     outfitTitle: "Your running outfit 🏃",
-    adjusted: (from, to, reasons) => `Feels like ${from} °C → adjusted to ${to} °C (${reasons})`,
-    reasonCold: "feels the cold",
-    reasonIntense: "intense session",
+    adjusted: (from, to, reasons) => `Feels like ${from} °C → Adjusted to ${to} °C (${reasons})`,
+    reasonCold: "runs cold",
+    reasonIntense: "intense",
     forecastTitle: "7-day forecast",
     today: "Today",
     low: "low",
     high: "high",
     groups: { head: "Head", top: "Top", hands: "Hands", bottom: "Bottom", feet: "Feet" },
-    bands: [
-      "Feels like −1 °C and below",
-      "Feels like 0 to 4 °C",
-      "Feels like 5 to 10 °C",
-      "Feels like 11 to 17 °C",
-      "Feels like 18 °C and above",
-    ],
     items: {
       beanie: "Beanie",
       neckWarmer: "Neck warmer",
@@ -191,7 +177,7 @@ const TEXT = {
    Outfit rules (see PRD "Outfit rules")
    Bands use the "feels like" temperature, adjusted by the
    runner profile, rounded to the nearest whole degree.
-   Each band's max is inclusive. Band i uses TEXT[lang].bands[i].
+   Each band's max is inclusive: ≤ -1, 0 to 4, 5 to 10, 11 to 17, 18 and above.
    ========================================================= */
 const OUTFIT_BANDS = [
   {
@@ -543,28 +529,36 @@ function renderWeather() {
   $("weather").hidden = false;
 }
 
+// Keep the pill on one line: shrink its text a little if it's too wide,
+// so switching the profile never pushes the clothing lines down.
+function fitPill() {
+  const pill = $("outfit-band");
+  pill.style.fontSize = "";
+  let size = parseFloat(getComputedStyle(pill).fontSize);
+  if (!pill.clientWidth) return; // card not visible yet
+  while (pill.scrollWidth > pill.clientWidth && size > 9) {
+    size -= 0.5;
+    pill.style.fontSize = `${size}px`;
+  }
+}
+
 function renderOutfit() {
   const tx = t();
   const feels = round(state.weather.current.apparent_temperature);
   const offset = profileOffset();
   const adjusted = feels + offset;
-  const bandIndex = pickBandIndex(adjusted);
-  const band = OUTFIT_BANDS[bandIndex];
+  const band = OUTFIT_BANDS[pickBandIndex(adjusted)];
 
-  // Explain the adjustment when the runner profile changes the temperature
-  const adjustedLine = $("outfit-adjusted");
-  if (offset !== 0) {
+  // One green pill: the feels-like temperature, plus the adjusted one when a switch is on
+  const pill = $("outfit-band");
+  if (state.cold || state.intense) {
     const reasons = [];
     if (state.cold) reasons.push(tx.reasonCold);
     if (state.intense) reasons.push(tx.reasonIntense);
-    adjustedLine.textContent = tx.adjusted(feels, adjusted, reasons.join(" + "));
-    adjustedLine.hidden = false;
+    pill.textContent = tx.adjusted(feels, adjusted, reasons.join(" + "));
   } else {
-    adjustedLine.hidden = true;
+    pill.textContent = tx.feelsLike(feels);
   }
-
-  $("outfit-band").textContent = tx.bands[bandIndex];
-
   const container = $("outfit-groups");
   container.replaceChildren();
   for (const key of GROUP_ORDER) {
@@ -584,6 +578,7 @@ function renderOutfit() {
     container.appendChild(group);
   }
   $("outfit").hidden = false;
+  fitPill(); // must run once the card is visible, to measure it
 }
 
 function renderForecast() {
@@ -796,6 +791,11 @@ function init() {
   // Internet is back: retry the search that failed because we were offline
   window.addEventListener("online", () => {
     if (state.message && state.message.kind === "offline" && retryLastSearch) retryLastSearch();
+  });
+
+  // Re-fit the outfit pill when the window size changes
+  window.addEventListener("resize", () => {
+    if (state.weather) fitPill();
   });
 
   // Safety net: any unexpected error shows a friendly message

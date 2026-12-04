@@ -255,7 +255,7 @@ const SESSION_OFFSET = { easy: 0, intense: 4, long: 2, race: 7 };
 const SESSIONS = Object.keys(SESSION_OFFSET);
 
 // Arm sleeves: added when the REAL temperature is below this and the top is short
-const ARM_SLEEVES_BELOW = 7;
+const ARM_SLEEVES_BELOW = 8;
 
 // Tips thresholds
 const MAX_TIPS = 3;
@@ -637,7 +637,7 @@ function buildOutfit(band, realTemp) {
   const outfit = {};
   for (const key of GROUP_ORDER) outfit[key] = [...(band.items[key] || [])];
   const shortTop = outfit.top.includes("shortSleeve") || outfit.top.includes("tankTop");
-  // Rounded like the temperature shown on screen (6.6 °C shows "7 °C": no sleeves)
+  // Rounded like the temperature shown on screen (7.6 °C shows "8 °C": no sleeves)
   if (shortTop && round(realTemp) < ARM_SLEEVES_BELOW) outfit.top.push("armSleeves");
   return outfit;
 }

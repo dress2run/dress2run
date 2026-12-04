@@ -26,6 +26,15 @@
         <button type="submit" id="search-button"></button>
       </form>
 
+      <!-- F9: use my location + F6: recent cities, one scrollable line,
+           right under the search bar -->
+      <div class="recent" id="recent">
+        <button type="button" class="chip chip-location" id="btn-location"></button>
+        <span class="recent-icon" id="recent-icon" aria-hidden="true">🕘</span>
+        <span class="visually-hidden" id="recent-label"></span>
+        <div class="recent-list" id="recent-list" role="group" aria-labelledby="recent-label"></div>
+      </div>
+
       <!-- F8: runner profile -->
       <div class="controls">
         <span class="visually-hidden" id="cold-label"></span>
@@ -40,14 +49,6 @@
           <button type="button" data-setting="session" data-value="long" id="btn-long"></button>
           <button type="button" data-setting="session" data-value="race" id="btn-race"></button>
         </div>
-      </div>
-
-      <!-- F9: use my location + F6: recent cities, one scrollable line -->
-      <div class="recent" id="recent">
-        <button type="button" class="chip chip-location" id="btn-location"></button>
-        <span class="recent-icon" id="recent-icon" aria-hidden="true">🕘</span>
-        <span class="visually-hidden" id="recent-label"></span>
-        <div class="recent-list" id="recent-list" role="group" aria-labelledby="recent-label"></div>
       </div>
     </div>
   </header>

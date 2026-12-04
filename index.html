@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dress2Run</title>
+  <!-- Inter (close to Strava's look); falls back to the system font offline -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400..800;1,800&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -30,7 +34,7 @@
            right under the search bar -->
       <div class="recent" id="recent">
         <button type="button" class="chip chip-location" id="btn-location"></button>
-        <span class="recent-icon" id="recent-icon" aria-hidden="true">🕘</span>
+        <span class="recent-icon" id="recent-icon" aria-hidden="true"><span class="icon" data-icon="clock"></span></span>
         <span class="visually-hidden" id="recent-label"></span>
         <div class="recent-list" id="recent-list" role="group" aria-labelledby="recent-label"></div>
       </div>
@@ -77,9 +81,9 @@
           </div>
         </div>
         <ul class="stats">
-          <li id="stat-humidity"><span aria-hidden="true">💧</span><span class="visually-hidden" id="label-humidity"></span> <b id="humidity"></b></li>
-          <li id="stat-wind"><span aria-hidden="true">💨</span><span class="visually-hidden" id="label-wind"></span> <b id="wind"></b></li>
-          <li id="stat-rain"><span aria-hidden="true">☔</span><span class="visually-hidden" id="label-rain"></span> <b id="rain"></b></li>
+          <li id="stat-humidity"><span class="icon" data-icon="drop"></span><span class="visually-hidden" id="label-humidity"></span> <b id="humidity"></b></li>
+          <li id="stat-wind"><span class="icon" data-icon="wind"></span><span class="visually-hidden" id="label-wind"></span> <b id="wind"></b></li>
+          <li id="stat-rain"><span class="icon" data-icon="umbrella"></span><span class="visually-hidden" id="label-rain"></span> <b id="rain"></b></li>
         </ul>
       </section>
 

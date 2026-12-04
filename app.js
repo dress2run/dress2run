@@ -10,38 +10,38 @@ const TEXT = {
     cityLabel: "Ville",
     searchButton: "Voir",
     coldLabel: "Ton ressenti",
-    cold: "🥶 Frileux",
-    notCold: "😎 Pas frileux",
+    cold: "Frileux",
+    notCold: "Pas frileux",
     sessionLabel: "Ta séance",
-    sessions: { easy: "🚶 Facile", intense: "🔥 Intense", long: "🛣️ Longue", race: "🏅 Compét" },
+    sessions: { easy: "Facile", intense: "Intense", long: "Longue", race: "Compét" },
     recentLabel: "Villes récentes",
-    useLocation: "📍 Ma position",
+    useLocation: "Ma position",
     useLocationHint: "Utiliser ma position",
-    myLocation: "📍 Ta position",
-    welcomeTitle: "Prêt à courir ? 🏃",
+    myLocation: "Ta position",
+    welcomeTitle: "Prêt à courir ?",
     welcomeText: "Pour savoir quoi mettre, utilise ta position. Tu peux aussi taper une ville ci-dessus.",
     welcomeTextNoGeo: "Pour savoir quoi mettre, tape une ville ci-dessus.",
-    welcomeButton: "📍 Utiliser ma position",
-    loading: "Je regarde la météo… ⏳",
-    locating: "Je cherche ta position… 📍",
+    welcomeButton: "Utiliser ma position",
+    loading: "Je regarde la météo…",
+    locating: "Je cherche ta position…",
     feelsLike: (t) => `Ressenti ${t} °C`,
     humidity: "Humidité",
     wind: "Vent",
     rain: "Pluie aujourd'hui",
-    outfitTitle: "Ta tenue pour courir 🏃",
+    outfitTitle: "Ta tenue pour courir",
     adjusted: (from, to, reasons) => `Ressenti ${from} °C → Ajusté à ${to} °C (${reasons})`,
     reasonCold: "frileux",
     reasonSession: { intense: "intense", long: "sortie longue", race: "compét" },
-    tipsTitle: "💡 Conseils",
+    tipsTitle: "Conseils",
     tips: {
-      raceDrink: "💧 Hydrate-toi bien la veille et le matin, puis aux ravitaillements",
-      raceFood: "🍝 Repas léger et habituel 2 à 3 h avant le départ ; rien de nouveau le jour J",
-      raceLayer: "🧥 Garde un vieux haut au départ, à jeter quand tu pars",
-      longFood: "🍌 Prévois de quoi manger si tu cours plus d'1 h 30",
-      longDrink: "💧 Emporte de l'eau ou repère un point d'eau",
-      heatDrink: "💧 Bois avant de partir et emporte de l'eau",
-      rain: "☔ Une casquette garde la pluie hors de tes yeux",
-      wind: "🌬️ Vent fort : prends un coupe-vent, même s'il fait doux",
+      raceDrink: "Hydrate-toi bien la veille et le matin, puis aux ravitaillements",
+      raceFood: "Repas léger et habituel 2 à 3 h avant le départ ; rien de nouveau le jour J",
+      raceLayer: "Garde un vieux haut au départ, à jeter quand tu pars",
+      longFood: "Prévois de quoi manger si tu cours plus d'1 h 30",
+      longDrink: "Emporte de l'eau ou repère un point d'eau",
+      heatDrink: "Bois avant de partir et emporte de l'eau",
+      rain: "Une casquette garde la pluie hors de tes yeux",
+      wind: "Vent fort : prends un coupe-vent, même s'il fait doux",
     },
     forecastTitle: "Prévisions sur 7 jours",
     today: "Aujourd'hui",
@@ -93,13 +93,13 @@ const TEXT = {
     },
     credit: "Météo : Open-Meteo.com",
     errors: {
-      empty: "Tape le nom d'une ville pour commencer 🙂",
-      notFound: (city) => `On n'a pas trouvé « ${city} ». Vérifie l'orthographe ? 🤔`,
-      offline: "Pas de connexion internet, on dirait. Vérifie ton Wi-Fi : la météo se recharge toute seule dès que ça revient 📶",
-      service: "La météo ne répond pas pour le moment. Réessaie dans un instant 🙏",
-      geoDenied: "Tu n'as pas autorisé l'accès à ta position. Tu peux l'autoriser dans les réglages du navigateur, ou taper une ville 🙂",
-      geoUnavailable: "Impossible de trouver ta position pour le moment. Réessaie, ou tape une ville 🙂",
-      geoUnsupported: "Ton navigateur ne permet pas d'utiliser ta position. Tape une ville 🙂",
+      empty: "Tape le nom d'une ville pour commencer.",
+      notFound: (city) => `On n'a pas trouvé « ${city} ». Vérifie l'orthographe ?`,
+      offline: "Pas de connexion internet, on dirait. Vérifie ton Wi-Fi : la météo se recharge toute seule dès que ça revient.",
+      service: "La météo ne répond pas pour le moment. Réessaie dans un instant.",
+      geoDenied: "Tu n'as pas autorisé l'accès à ta position. Tu peux l'autoriser dans les réglages du navigateur, ou taper une ville.",
+      geoUnavailable: "Impossible de trouver ta position pour le moment. Réessaie, ou tape une ville.",
+      geoUnsupported: "Ton navigateur ne permet pas d'utiliser ta position. Tape une ville.",
     },
   },
 
@@ -109,38 +109,38 @@ const TEXT = {
     cityLabel: "City",
     searchButton: "Go",
     coldLabel: "How you feel the cold",
-    cold: "🥶 Run cold",
-    notCold: "😎 Run warm",
+    cold: "Run cold",
+    notCold: "Run warm",
     sessionLabel: "Your session",
-    sessions: { easy: "🚶 Easy", intense: "🔥 Intense", long: "🛣️ Long", race: "🏅 Race" },
+    sessions: { easy: "Easy", intense: "Intense", long: "Long", race: "Race" },
     recentLabel: "Recent cities",
-    useLocation: "📍 Use my location",
+    useLocation: "My location",
     useLocationHint: "Use my location",
-    myLocation: "📍 Your location",
-    welcomeTitle: "Ready to run? 🏃",
+    myLocation: "Your location",
+    welcomeTitle: "Ready to run?",
     welcomeText: "To know what to wear, use your location. You can also type a city above.",
     welcomeTextNoGeo: "To know what to wear, type a city above.",
-    welcomeButton: "📍 Use my location",
-    loading: "Checking the weather… ⏳",
-    locating: "Finding your location… 📍",
+    welcomeButton: "Use my location",
+    loading: "Checking the weather…",
+    locating: "Finding your location…",
     feelsLike: (t) => `Feels like ${t} °C`,
     humidity: "Humidity",
     wind: "Wind",
     rain: "Rain today",
-    outfitTitle: "Your running outfit 🏃",
+    outfitTitle: "Your running outfit",
     adjusted: (from, to, reasons) => `Feels like ${from} °C → Adjusted to ${to} °C (${reasons})`,
     reasonCold: "runs cold",
     reasonSession: { intense: "intense", long: "long run", race: "race" },
-    tipsTitle: "💡 Tips",
+    tipsTitle: "Tips",
     tips: {
-      raceDrink: "💧 Drink well the day before and that morning, then at the aid stations",
-      raceFood: "🍝 Light, familiar meal 2–3 h before the start; nothing new on race day",
-      raceLayer: "🧥 Keep an old top at the start and drop it when you set off",
-      longFood: "🍌 Take something to eat if you run more than 1 h 30",
-      longDrink: "💧 Carry water or plan a water stop",
-      heatDrink: "💧 Drink before you go and carry water",
-      rain: "☔ A cap keeps the rain out of your eyes",
-      wind: "🌬️ Strong wind: take a windbreaker even if it's mild",
+      raceDrink: "Drink well the day before and that morning, then at the aid stations",
+      raceFood: "Light, familiar meal 2–3 h before the start; nothing new on race day",
+      raceLayer: "Keep an old top at the start and drop it when you set off",
+      longFood: "Take something to eat if you run more than 1 h 30",
+      longDrink: "Carry water or plan a water stop",
+      heatDrink: "Drink before you go and carry water",
+      rain: "A cap keeps the rain out of your eyes",
+      wind: "Strong wind: take a windbreaker even if it's mild",
     },
     forecastTitle: "7-day forecast",
     today: "Today",
@@ -192,13 +192,13 @@ const TEXT = {
     },
     credit: "Weather: Open-Meteo.com",
     errors: {
-      empty: "Type a city name to get started 🙂",
-      notFound: (city) => `We couldn't find "${city}". Check the spelling? 🤔`,
-      offline: "Looks like you're offline. Check your Wi-Fi: the weather reloads by itself as soon as you're back 📶",
-      service: "The weather service isn't answering right now. Try again in a moment 🙏",
-      geoDenied: "You didn't allow access to your location. You can allow it in your browser settings, or type a city 🙂",
-      geoUnavailable: "We couldn't find your location right now. Try again, or type a city 🙂",
-      geoUnsupported: "Your browser can't share your location. Type a city instead 🙂",
+      empty: "Type a city name to get started.",
+      notFound: (city) => `We couldn't find "${city}". Check the spelling?`,
+      offline: "Looks like you're offline. Check your Wi-Fi: the weather reloads by itself as soon as you're back.",
+      service: "The weather service isn't answering right now. Try again in a moment.",
+      geoDenied: "You didn't allow access to your location. You can allow it in your browser settings, or type a city.",
+      geoUnavailable: "We couldn't find your location right now. Try again, or type a city.",
+      geoUnsupported: "Your browser can't share your location. Type a city instead.",
     },
   },
 };
@@ -231,23 +231,72 @@ const OUTFIT_BANDS = [
 
 const GROUP_ORDER = ["head", "top", "hands", "bottom", "feet"];
 
-// F12: one emoji in front of each piece of clothing (same in both languages)
-const ITEM_EMOJI = {
-  beanie: "🧶",
-  neckWarmer: "🧣",
-  longSleeve: "👕",
-  extraLayers: "➕",
-  windbreaker: "🌬️",
-  gloves: "🧤",
-  tights: "🦵",
-  warmSocks: "🧦",
-  lightSocks: "🧦",
-  shortSleeve: "👕",
-  shorts: "🩳",
-  headband: "🧢",
-  tankTop: "🎽",
-  armSleeves: "💪",
+/* =========================================================
+   Line icons (Strava-like): 24×24, drawn with the text colour.
+   Weather keeps its emojis; everything else uses these.
+   ========================================================= */
+const ICONS = {
+  // Interface
+  pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  cold: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5 12 6.5l2.5-2M9.5 19.5l2.5-2 2.5 2"/>',
+  warm: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+  easy: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18 8.5 13"/><path d="M4 18h16"/>',
+  intense: '<path d="M12 21.5c3.9 0 7-2.8 7-6.8 0-4.2-3.1-6.6-4.3-10.2-1.4 1.8-1.9 3.4-1.9 5-1-.9-2-2.4-2-4.5C8.3 7.5 5 10.6 5 14.7c0 4 3.1 6.8 7 6.8z"/>',
+  long: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/>',
+  race: '<circle cx="12" cy="15" r="6"/><path d="M8.6 10.1 6 3h4l2 5 2-5h4l-2.6 7.1"/>',
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+  drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  wind: '<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+  umbrella: '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.5a2 2 0 0 0 4 0"/>',
+  meal: '<path d="M6 3v7a2 2 0 0 0 4 0V3M8 10v11M17 21V3c-2 1.5-3 4-3 7v3h3"/>',
+  snack: '<path d="M12 7.5C10 6 5 6 5 11.5c0 4 3 9 5 9 1 0 1.3-.5 2-.5s1 .5 2 .5c2 0 5-5 5-9 0-5.5-5-5.5-7-4z"/><path d="M12 7.5c0-2 1-3.5 3-4.5"/>',
+  // Clothing (F12)
+  beanie: '<path d="M5 16a7 7 0 0 1 14 0"/><rect x="4" y="16" width="16" height="4" rx="1"/><circle cx="12" cy="6.5" r="1.5"/>',
+  neckWarmer: '<ellipse cx="12" cy="6" rx="6" ry="2"/><path d="M6 6v11c0 1.1 2.7 2 6 2s6-.9 6-2V6"/><path d="M6 11.5c0 1.1 2.7 2 6 2s6-.9 6-2"/>',
+  longSleeve: '<path d="M9 3 4.5 5 2 18h3l2-8v11h10V10l2 8h3L19.5 5 15 3a3 3 0 0 1-6 0z"/>',
+  shortSleeve: '<path d="M9 3 3 6l2 4.5 2-1V21h10V9.5l2 1L21 6l-6-3a3 3 0 0 1-6 0z"/>',
+  tankTop: '<path d="M8 3v1.5a4 4 0 0 0 8 0V3h2v4c0 2 2 3 2 6v8H4v-8c0-3 2-4 2-6V3z"/>',
+  extraLayers: '<path d="M12 3 3 8l9 5 9-5z"/><path d="m3 12.5 9 5 9-5M3 17l9 5 9-5"/>',
+  windbreaker: '<path d="M9 3 4.5 5 2 18h3l2-7v10h10V11l2 7h3L19.5 5 15 3l-3 3z"/><path d="M12 6v15"/>',
+  gloves: '<path d="M8 21v-4l-2.2-5.3a1.6 1.6 0 0 1 2.8-1.4L10 12V6a3 3 0 0 1 6 0v8c0 1.5-.4 2.5-1 3v4z"/><path d="M8 17h7"/>',
+  tights: '<path d="M6 3h12l-1 18h-4l-1-11-1 11H7z"/><path d="M6.2 6h11.6"/>',
+  shorts: '<path d="M5 4h14l1 12h-6.5L12 10l-1.5 6H4z"/><path d="M5 7h14"/>',
+  socks: '<path d="M9 3h6v9l3.6 3.6a2.6 2.6 0 0 1-3.7 3.7L9 13.5z"/><path d="M9 6.5h6"/>',
+  cap: '<path d="M3 15a8 8 0 0 1 16 0z"/><path d="M19 15h3M11 7V6"/>',
+  armSleeves: '<path d="M7 3h6l2.5 18h-6z"/><path d="M7.5 7h6M9 17h6"/>',
 };
+
+// F12: one icon in front of each piece of clothing (same in both languages)
+const ITEM_ICON = {
+  beanie: "beanie",
+  neckWarmer: "neckWarmer",
+  longSleeve: "longSleeve",
+  extraLayers: "extraLayers",
+  windbreaker: "windbreaker",
+  gloves: "gloves",
+  tights: "tights",
+  warmSocks: "socks",
+  lightSocks: "socks",
+  shortSleeve: "shortSleeve",
+  shorts: "shorts",
+  headband: "cap",
+  tankTop: "tankTop",
+  armSleeves: "armSleeves",
+};
+
+const TIP_ICON = {
+  raceDrink: "drop",
+  raceFood: "meal",
+  raceLayer: "longSleeve",
+  longFood: "snack",
+  longDrink: "drop",
+  heatDrink: "drop",
+  rain: "umbrella",
+  wind: "wind",
+};
+
+const SESSION_ICON = { easy: "easy", intense: "intense", long: "long", race: "race" };
 
 // Runner profile adjustments (°C), added together
 const COLD_OFFSET = -3;
@@ -471,6 +520,19 @@ function make(tag, className, text) {
   return node;
 }
 
+// A line icon, hidden from screen readers (they read the text next to it)
+function icon(name, className = "icon") {
+  const span = make("span", className);
+  span.setAttribute("aria-hidden", "true");
+  span.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ""}</svg>`;
+  return span;
+}
+
+// Icon + text inside an element (buttons, titles)
+function setLabel(node, iconName, text) {
+  node.replaceChildren(icon(iconName), make("span", "", text));
+}
+
 function placeName(place) {
   if (place.isMyLocation) return t().myLocation;
   return [place.name, place.admin1, place.country]
@@ -493,18 +555,18 @@ function renderStaticText() {
   $("city-input").placeholder = tx.tagline; // the tagline lives in the search field
   $("search-button").textContent = tx.searchButton;
   $("cold-label").textContent = tx.coldLabel;
-  $("btn-cold").textContent = tx.cold;
-  $("btn-not-cold").textContent = tx.notCold;
+  setLabel($("btn-cold"), "cold", tx.cold);
+  setLabel($("btn-not-cold"), "warm", tx.notCold);
   $("session-label").textContent = tx.sessionLabel;
-  for (const session of SESSIONS) $(`btn-${session}`).textContent = tx.sessions[session];
-  $("tips-title").textContent = tx.tipsTitle;
+  for (const session of SESSIONS) setLabel($(`btn-${session}`), SESSION_ICON[session], tx.sessions[session]);
+  setLabel($("tips-title"), "bulb", tx.tipsTitle);
   $("recent-label").textContent = tx.recentLabel;
   const canLocate = "geolocation" in navigator;
   $("welcome-title").textContent = tx.welcomeTitle;
   $("welcome-text").textContent = canLocate ? tx.welcomeText : tx.welcomeTextNoGeo;
-  $("welcome-location").textContent = tx.welcomeButton;
+  setLabel($("welcome-location"), "pin", tx.welcomeButton);
   $("welcome-location").hidden = !canLocate;
-  $("btn-location").textContent = tx.useLocation;
+  setLabel($("btn-location"), "pin", tx.useLocation);
   $("btn-location").title = tx.useLocationHint;
   $("label-humidity").textContent = tx.humidity;
   $("label-wind").textContent = tx.wind;
@@ -569,7 +631,8 @@ function renderWeather() {
   const rainList = state.weather.daily.precipitation_probability_max;
   const rain = Array.isArray(rainList) ? rainList[0] : null;
 
-  $("city-name").textContent = placeName(state.place);
+  if (state.place.isMyLocation) setLabel($("city-name"), "pin", placeName(state.place));
+  else $("city-name").textContent = placeName(state.place);
   $("weather-emoji").textContent = emoji;
   $("temp").textContent = `${round(c.temperature_2m)} °C`;
   $("description").textContent = description;
@@ -620,9 +683,7 @@ function renderOutfit() {
     const list = make("ul");
     for (const item of items) {
       const li = make("li");
-      const emoji = make("span", "item-emoji", ITEM_EMOJI[item] || "");
-      emoji.setAttribute("aria-hidden", "true"); // screen readers read only the word
-      li.append(emoji, make("span", "", tx.items[item]));
+      li.append(icon(ITEM_ICON[item], "icon item-icon"), make("span", "", tx.items[item]));
       list.appendChild(li);
     }
     group.append(make("h3", "", tx.groups[key]), list);
@@ -665,7 +726,11 @@ function renderTips(outfit) {
   const tx = t();
   const keys = pickTips(outfit);
   const list = $("tips-list");
-  list.replaceChildren(...keys.map((key) => make("li", "", tx.tips[key])));
+  list.replaceChildren(...keys.map((key) => {
+    const li = make("li");
+    li.append(icon(TIP_ICON[key]), make("span", "", tx.tips[key]));
+    return li;
+  }));
   $("tips").hidden = keys.length === 0;
 }
 
@@ -904,6 +969,11 @@ function init() {
   };
   window.addEventListener("error", showFriendlyFailure);
   window.addEventListener("unhandledrejection", showFriendlyFailure);
+
+  // Fixed icons written in the page (stats, recent cities)
+  for (const node of document.querySelectorAll("[data-icon]")) {
+    node.replaceWith(icon(node.dataset.icon, node.className));
+  }
 
   renderAll();
 

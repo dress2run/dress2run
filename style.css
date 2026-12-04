@@ -610,8 +610,8 @@ main.wrap { padding-bottom: 32px; }
       "controls weather"
       "message  message"
       "outfit   outfit"
-      "fuel     fuel"
       "tips     tips"
+      "fuel     fuel"
       "forecast forecast"
       "credit   credit";
     gap: 16px;

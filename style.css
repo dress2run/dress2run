@@ -346,9 +346,18 @@ main.wrap { padding-bottom: 32px; }
 }
 
 .group li {
+  display: flex;
+  align-items: baseline;
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.35;
+}
+
+/* Fixed-width emoji column so every clothing name starts at the same place */
+.item-emoji {
+  flex: 0 0 1.7em;
+  text-align: center;
+  margin-right: 4px;
 }
 
 /* 7-day forecast */

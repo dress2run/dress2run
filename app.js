@@ -36,10 +36,10 @@ const TEXT = {
     groups: { head: "Tête", top: "Haut", hands: "Mains", bottom: "Bas", feet: "Pieds" },
     bands: [
       "Ressenti −1 °C et moins",
-      "Ressenti 0 à 3 °C",
-      "Ressenti 4 à 9 °C",
-      "Ressenti 10 à 15 °C",
-      "Ressenti 16 °C et plus",
+      "Ressenti 0 à 4 °C",
+      "Ressenti 5 à 10 °C",
+      "Ressenti 11 à 17 °C",
+      "Ressenti 18 °C et plus",
     ],
     items: {
       beanie: "Bonnet",
@@ -127,10 +127,10 @@ const TEXT = {
     groups: { head: "Head", top: "Top", hands: "Hands", bottom: "Bottom", feet: "Feet" },
     bands: [
       "Feels like −1 °C and below",
-      "Feels like 0 to 3 °C",
-      "Feels like 4 to 9 °C",
-      "Feels like 10 to 15 °C",
-      "Feels like 16 °C and above",
+      "Feels like 0 to 4 °C",
+      "Feels like 5 to 10 °C",
+      "Feels like 11 to 17 °C",
+      "Feels like 18 °C and above",
     ],
     items: {
       beanie: "Beanie",
@@ -204,9 +204,9 @@ const OUTFIT_BANDS = [
       feet: ["warmSocks"],
     },
   },
-  { max: 3, items: { top: ["longSleeve", "windbreaker"], bottom: ["tights"], feet: ["warmSocks"] } },
-  { max: 9, items: { top: ["longSleeve"], bottom: ["tights"], feet: ["lightSocks"] } },
-  { max: 15, items: { top: ["shortSleeve"], bottom: ["shorts"], feet: ["lightSocks"] } },
+  { max: 4, items: { top: ["longSleeve", "windbreaker"], bottom: ["tights"], feet: ["warmSocks"] } },
+  { max: 10, items: { top: ["longSleeve"], bottom: ["tights"], feet: ["lightSocks"] } },
+  { max: 17, items: { top: ["shortSleeve"], bottom: ["shorts"], feet: ["lightSocks"] } },
   {
     max: Infinity,
     items: { head: ["headband"], top: ["tankTop"], bottom: ["shorts"], feet: ["lightSocks"] },
@@ -214,6 +214,23 @@ const OUTFIT_BANDS = [
 ];
 
 const GROUP_ORDER = ["head", "top", "hands", "bottom", "feet"];
+
+// F12: one emoji in front of each piece of clothing (same in both languages)
+const ITEM_EMOJI = {
+  beanie: "🧶",
+  neckWarmer: "🧣",
+  longSleeve: "👕",
+  extraLayers: "➕",
+  windbreaker: "🌬️",
+  gloves: "🧤",
+  tights: "🦵",
+  warmSocks: "🧦",
+  lightSocks: "🧦",
+  shortSleeve: "👕",
+  shorts: "🩳",
+  headband: "🧢",
+  tankTop: "🎽",
+};
 
 // Runner profile adjustments (°C), added together
 const COLD_OFFSET = -3;
@@ -556,7 +573,13 @@ function renderOutfit() {
 
     const group = make("div", "group");
     const list = make("ul");
-    for (const item of items) list.appendChild(make("li", "", tx.items[item]));
+    for (const item of items) {
+      const li = make("li");
+      const emoji = make("span", "item-emoji", ITEM_EMOJI[item] || "");
+      emoji.setAttribute("aria-hidden", "true"); // screen readers read only the word
+      li.append(emoji, make("span", "", tx.items[item]));
+      list.appendChild(li);
+    }
     group.append(make("h3", "", tx.groups[key]), list);
     container.appendChild(group);
   }

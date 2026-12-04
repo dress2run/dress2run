@@ -13,8 +13,7 @@ const TEXT = {
     cold: "🥶 Frileux",
     notCold: "😎 Pas frileux",
     sessionLabel: "Ta séance",
-    easy: "🚶 Facile",
-    intense: "🔥 Intense",
+    sessions: { easy: "🚶 Facile", intense: "🔥 Intense", long: "🛣️ Longue", race: "🏅 Compét" },
     recentLabel: "Villes récentes",
     useLocation: "📍 Ma position",
     useLocationHint: "Utiliser ma position",
@@ -32,7 +31,18 @@ const TEXT = {
     outfitTitle: "Ta tenue pour courir 🏃",
     adjusted: (from, to, reasons) => `Ressenti ${from} °C → Ajusté à ${to} °C (${reasons})`,
     reasonCold: "frileux",
-    reasonIntense: "intense",
+    reasonSession: { intense: "intense", long: "sortie longue", race: "compét" },
+    tipsTitle: "💡 Conseils",
+    tips: {
+      raceDrink: "💧 Hydrate-toi bien la veille et le matin, puis aux ravitaillements",
+      raceFood: "🍝 Repas léger et habituel 2 à 3 h avant le départ ; rien de nouveau le jour J",
+      raceLayer: "🧥 Garde un vieux haut au départ, à jeter quand tu pars",
+      longFood: "🍌 Prévois de quoi manger si tu cours plus d'1 h 30",
+      longDrink: "💧 Emporte de l'eau ou repère un point d'eau",
+      heatDrink: "💧 Bois avant de partir et emporte de l'eau",
+      rain: "☔ Une casquette garde la pluie hors de tes yeux",
+      wind: "🌬️ Vent fort : prends un coupe-vent, même s'il fait doux",
+    },
     forecastTitle: "Prévisions sur 7 jours",
     today: "Aujourd'hui",
     low: "min",
@@ -52,6 +62,7 @@ const TEXT = {
       shorts: "Short",
       headband: "Bandeau ou casquette",
       tankTop: "Débardeur ou brassière",
+      armSleeves: "Manchons",
     },
     weather: {
       clear: "Ciel dégagé",
@@ -101,8 +112,7 @@ const TEXT = {
     cold: "🥶 Run cold",
     notCold: "😎 Run warm",
     sessionLabel: "Your session",
-    easy: "🚶 Easy",
-    intense: "🔥 Intense",
+    sessions: { easy: "🚶 Easy", intense: "🔥 Intense", long: "🛣️ Long", race: "🏅 Race" },
     recentLabel: "Recent cities",
     useLocation: "📍 Use my location",
     useLocationHint: "Use my location",
@@ -120,7 +130,18 @@ const TEXT = {
     outfitTitle: "Your running outfit 🏃",
     adjusted: (from, to, reasons) => `Feels like ${from} °C → Adjusted to ${to} °C (${reasons})`,
     reasonCold: "runs cold",
-    reasonIntense: "intense",
+    reasonSession: { intense: "intense", long: "long run", race: "race" },
+    tipsTitle: "💡 Tips",
+    tips: {
+      raceDrink: "💧 Drink well the day before and that morning, then at the aid stations",
+      raceFood: "🍝 Light, familiar meal 2–3 h before the start; nothing new on race day",
+      raceLayer: "🧥 Keep an old top at the start and drop it when you set off",
+      longFood: "🍌 Take something to eat if you run more than 1 h 30",
+      longDrink: "💧 Carry water or plan a water stop",
+      heatDrink: "💧 Drink before you go and carry water",
+      rain: "☔ A cap keeps the rain out of your eyes",
+      wind: "🌬️ Strong wind: take a windbreaker even if it's mild",
+    },
     forecastTitle: "7-day forecast",
     today: "Today",
     low: "low",
@@ -140,6 +161,7 @@ const TEXT = {
       shorts: "Shorts",
       headband: "Headband or cap",
       tankTop: "Tank top or sports bra",
+      armSleeves: "Arm sleeves",
     },
     weather: {
       clear: "Clear sky",
@@ -224,11 +246,19 @@ const ITEM_EMOJI = {
   shorts: "🩳",
   headband: "🧢",
   tankTop: "🎽",
+  armSleeves: "💪",
 };
 
 // Runner profile adjustments (°C), added together
 const COLD_OFFSET = -3;
-const INTENSE_OFFSET = 4;
+const SESSION_OFFSET = { easy: 0, intense: 4, long: 2, race: 7 };
+const SESSIONS = Object.keys(SESSION_OFFSET);
+
+// Arm sleeves: added when the REAL temperature is below this and the top is short
+const ARM_SLEEVES_BELOW = 7;
+
+// Tips thresholds
+const MAX_TIPS = 3;
 
 /* =========================================================
    Weather codes (WMO) → text key + emoji
@@ -279,7 +309,8 @@ const STORAGE = {
   lang: "dress2run.lang",
   recent: "dress2run.recent",
   cold: "dress2run.cold",
-  intense: "dress2run.intense",
+  session: "dress2run.session",
+  oldIntense: "dress2run.intense", // before the 4 session types
 };
 const MAX_RECENT = 5;
 
@@ -310,6 +341,13 @@ function loadRecent() {
     .slice(0, MAX_RECENT);
 }
 
+function loadSession() {
+  const saved = load(STORAGE.session, null);
+  if (SESSIONS.includes(saved)) return saved;
+  // Someone who had "Intense" on before keeps it
+  return load(STORAGE.oldIntense, false) === true ? "intense" : "easy";
+}
+
 /* =========================================================
    App state
    ========================================================= */
@@ -318,7 +356,7 @@ function loadRecent() {
 const state = {
   lang: load(STORAGE.lang, "fr") === "en" ? "en" : "fr",
   cold: load(STORAGE.cold, false) === true,
-  intense: load(STORAGE.intense, false) === true,
+  session: loadSession(),
   recent: loadRecent(),
   place: null,
   weather: null,
@@ -408,7 +446,7 @@ function isCompleteWeather(data) {
    Outfit logic
    ========================================================= */
 function profileOffset() {
-  return (state.cold ? COLD_OFFSET : 0) + (state.intense ? INTENSE_OFFSET : 0);
+  return (state.cold ? COLD_OFFSET : 0) + SESSION_OFFSET[state.session];
 }
 
 function pickBandIndex(feelsLike) {
@@ -457,8 +495,8 @@ function renderStaticText() {
   $("btn-cold").textContent = tx.cold;
   $("btn-not-cold").textContent = tx.notCold;
   $("session-label").textContent = tx.sessionLabel;
-  $("btn-easy").textContent = tx.easy;
-  $("btn-intense").textContent = tx.intense;
+  for (const session of SESSIONS) $(`btn-${session}`).textContent = tx.sessions[session];
+  $("tips-title").textContent = tx.tipsTitle;
   $("recent-label").textContent = tx.recentLabel;
   const canLocate = "geolocation" in navigator;
   $("welcome-title").textContent = tx.welcomeTitle;
@@ -559,14 +597,14 @@ function renderOutfit() {
   const feels = round(state.weather.current.apparent_temperature);
   const offset = profileOffset();
   const adjusted = feels + offset;
-  const band = OUTFIT_BANDS[pickBandIndex(adjusted)];
+  const outfit = buildOutfit(OUTFIT_BANDS[pickBandIndex(adjusted)], state.weather.current.temperature_2m);
 
   // One green pill: the feels-like temperature, plus the adjusted one when a switch is on
   const pill = $("outfit-band");
-  if (state.cold || state.intense) {
+  if (state.cold || state.session !== "easy") {
     const reasons = [];
     if (state.cold) reasons.push(tx.reasonCold);
-    if (state.intense) reasons.push(tx.reasonIntense);
+    if (state.session !== "easy") reasons.push(tx.reasonSession[state.session]);
     pill.textContent = tx.adjusted(feels, adjusted, reasons.join(" + "));
   } else {
     pill.textContent = tx.feelsLike(feels);
@@ -574,7 +612,7 @@ function renderOutfit() {
   const container = $("outfit-groups");
   container.replaceChildren();
   for (const key of GROUP_ORDER) {
-    const items = band.items[key];
+    const items = outfit[key];
     if (!items || items.length === 0) continue; // empty groups are hidden
 
     const group = make("div", "group");
@@ -591,6 +629,43 @@ function renderOutfit() {
   }
   $("outfit").hidden = false;
   fitPill(); // must run once the card is visible, to measure it
+  renderTips(outfit);
+}
+
+// The band's outfit, plus arm sleeves when it's really cold for a short top
+function buildOutfit(band, realTemp) {
+  const outfit = {};
+  for (const key of GROUP_ORDER) outfit[key] = [...(band.items[key] || [])];
+  const shortTop = outfit.top.includes("shortSleeve") || outfit.top.includes("tankTop");
+  // Rounded like the temperature shown on screen (6.6 °C shows "7 °C": no sleeves)
+  if (shortTop && round(realTemp) < ARM_SLEEVES_BELOW) outfit.top.push("armSleeves");
+  return outfit;
+}
+
+// F10: up to 3 short tips, in order of priority (see PRD "Tips rules")
+function pickTips(outfit) {
+  const c = state.weather.current;
+  const feels = round(c.apparent_temperature); // real feels-like, not adjusted
+  const rainList = state.weather.daily.precipitation_probability_max;
+  const rain = Array.isArray(rainList) ? rainList[0] : null;
+  const s = state.session;
+  const keys = [];
+  if (s === "race") keys.push("raceDrink", "raceFood");
+  if (s === "race" && feels < 10) keys.push("raceLayer");
+  if (s === "long") keys.push("longFood");
+  if (s === "long" && feels >= 15) keys.push("longDrink");
+  if (s !== "race" && s !== "long" && feels >= 20) keys.push("heatDrink");
+  if (typeof rain === "number" && rain >= 50) keys.push("rain");
+  if (c.wind_speed_10m >= 30 && !outfit.top.includes("windbreaker")) keys.push("wind");
+  return keys.slice(0, MAX_TIPS);
+}
+
+function renderTips(outfit) {
+  const tx = t();
+  const keys = pickTips(outfit);
+  const list = $("tips-list");
+  list.replaceChildren(...keys.map((key) => make("li", "", tx.tips[key])));
+  $("tips").hidden = keys.length === 0;
 }
 
 function renderForecast() {
@@ -648,6 +723,7 @@ function renderResults() {
   if (!state.weather) {
     $("weather").hidden = true;
     $("outfit").hidden = true;
+    $("tips").hidden = true;
     $("forecast").hidden = true;
     return;
   }
@@ -788,7 +864,9 @@ function init() {
   for (const button of document.querySelectorAll("[data-setting]")) {
     button.addEventListener("click", () => {
       const setting = button.dataset.setting;
-      state[setting] = button.dataset.value === "true";
+      const value = button.dataset.value;
+      // "cold" is true/false; "session" is easy / intense / long / race
+      state[setting] = setting === "cold" ? value === "true" : value;
       save(STORAGE[setting], state[setting]);
       renderToggles();
       if (state.weather) renderOutfit();

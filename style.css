@@ -132,6 +132,9 @@ p { margin: 0; }
   padding: 5px 8px;
 }
 
+/* Each switch fills its line, so the 4 session options share it evenly */
+.controls .pill-toggle { flex: 1 1 auto; }
+
 /* Recent cities: one line that scrolls sideways */
 .recent {
   display: flex;
@@ -396,6 +399,26 @@ main.wrap { padding-bottom: 32px; }
   margin-right: 4px;
 }
 
+/* Tips: short, under the outfit */
+.tips h2 { font-size: 1.05rem; }
+
+.tips-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tips-list li {
+  background: var(--green-soft);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
 /* 7-day forecast */
 .days {
   list-style: none;
@@ -465,6 +488,7 @@ main.wrap { padding-bottom: 32px; }
       "controls weather"
       "message  message"
       "outfit   outfit"
+      "tips     tips"
       "forecast forecast"
       "credit   credit";
     gap: 16px;
@@ -513,6 +537,8 @@ main.wrap { padding-bottom: 32px; }
   /* Wide screen: pill on the same line as the title, on the right */
   .outfit-head { flex-wrap: nowrap; align-items: center; }
   .outfit-temps { flex: 1 1 auto; }
+
+  .tips { grid-area: tips; }
 
   .forecast { grid-area: forecast; }
 

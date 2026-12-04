@@ -35,8 +35,10 @@
         </div>
         <span class="visually-hidden" id="session-label"></span>
         <div class="pill-toggle" role="group" aria-labelledby="session-label">
-          <button type="button" data-setting="intense" data-value="false" id="btn-easy"></button>
-          <button type="button" data-setting="intense" data-value="true" id="btn-intense"></button>
+          <button type="button" data-setting="session" data-value="easy" id="btn-easy"></button>
+          <button type="button" data-setting="session" data-value="intense" id="btn-intense"></button>
+          <button type="button" data-setting="session" data-value="long" id="btn-long"></button>
+          <button type="button" data-setting="session" data-value="race" id="btn-race"></button>
         </div>
       </div>
 
@@ -91,6 +93,12 @@
           </div>
         </div>
         <div class="groups" id="outfit-groups"></div>
+      </section>
+
+      <!-- F10: tips (hydration, nutrition, weather), only when relevant -->
+      <section class="card tips" id="tips" hidden>
+        <h2 id="tips-title"></h2>
+        <ul class="tips-list" id="tips-list"></ul>
       </section>
 
       <!-- F5: 7-day forecast -->

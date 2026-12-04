@@ -276,6 +276,7 @@ main.wrap { padding-bottom: 32px; }
 
 .outfit-head {
   display: flex;
+  flex-wrap: wrap; /* on narrow phones the temperatures drop under the title */
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
@@ -283,6 +284,7 @@ main.wrap { padding-bottom: 32px; }
 
 /* Feels-like band + adjusted temperature, on the right */
 .outfit-temps {
+  margin-left: auto; /* always on the right */
   display: flex;
   flex-direction: column;
   align-items: flex-end;

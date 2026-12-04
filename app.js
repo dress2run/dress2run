@@ -19,6 +19,10 @@ const TEXT = {
     useLocation: "📍 Ma position",
     useLocationHint: "Utiliser ma position",
     myLocation: "📍 Ta position",
+    welcomeTitle: "Prêt à courir ? 🏃",
+    welcomeText: "Pour savoir quoi mettre, utilise ta position. Tu peux aussi taper une ville ci-dessus.",
+    welcomeTextNoGeo: "Pour savoir quoi mettre, tape une ville ci-dessus.",
+    welcomeButton: "📍 Utiliser ma position",
     loading: "Je regarde la météo… ⏳",
     locating: "Je cherche ta position… 📍",
     feelsLike: (t) => `Ressenti ${t} °C`,
@@ -103,6 +107,10 @@ const TEXT = {
     useLocation: "📍 Use my location",
     useLocationHint: "Use my location",
     myLocation: "📍 Your location",
+    welcomeTitle: "Ready to run? 🏃",
+    welcomeText: "To know what to wear, use your location. You can also type a city above.",
+    welcomeTextNoGeo: "To know what to wear, type a city above.",
+    welcomeButton: "📍 Use my location",
     loading: "Checking the weather… ⏳",
     locating: "Finding your location… 📍",
     feelsLike: (t) => `Feels like ${t} °C`,
@@ -305,8 +313,7 @@ function loadRecent() {
 /* =========================================================
    App state
    ========================================================= */
-// First-open defaults: French, "Pas frileux", "Facile", Paris
-const DEFAULT_CITY = "Paris";
+// First-open defaults: French, "Pas frileux", "Facile", no city (welcome card)
 
 const state = {
   lang: load(STORAGE.lang, "fr") === "en" ? "en" : "fr",
@@ -453,6 +460,11 @@ function renderStaticText() {
   $("btn-easy").textContent = tx.easy;
   $("btn-intense").textContent = tx.intense;
   $("recent-label").textContent = tx.recentLabel;
+  const canLocate = "geolocation" in navigator;
+  $("welcome-title").textContent = tx.welcomeTitle;
+  $("welcome-text").textContent = canLocate ? tx.welcomeText : tx.welcomeTextNoGeo;
+  $("welcome-location").textContent = tx.welcomeButton;
+  $("welcome-location").hidden = !canLocate;
   $("btn-location").textContent = tx.useLocation;
   $("btn-location").title = tx.useLocationHint;
   $("label-humidity").textContent = tx.humidity;
@@ -629,6 +641,10 @@ function renderForecast() {
 }
 
 function renderResults() {
+  // Welcome card: only when no city is shown and nothing is loading
+  const busy = state.message && (state.message.kind === "loading" || state.message.kind === "locating");
+  $("welcome").hidden = Boolean(state.weather) || Boolean(busy);
+
   if (!state.weather) {
     $("weather").hidden = true;
     $("outfit").hidden = true;
@@ -668,6 +684,7 @@ let latestSearch = 0; // ignore answers from older searches
 function setMessage(kind, detail) {
   state.message = kind ? { kind, detail } : null;
   renderMessage();
+  renderResults(); // the welcome card depends on the message (hidden while loading)
 }
 
 let retryLastSearch = null; // used to reload by itself when internet comes back
@@ -781,6 +798,7 @@ function init() {
   // F9: use my location (hidden if the browser can't do it)
   $("btn-location").hidden = !("geolocation" in navigator);
   $("btn-location").addEventListener("click", searchMyLocation);
+  $("welcome-location").addEventListener("click", searchMyLocation);
 
   // F6: recent cities
   $("recent-list").addEventListener("click", (event) => {
@@ -810,14 +828,10 @@ function init() {
 
   renderAll();
 
-  // Show a city straight away: the last one viewed, or Paris the first time
+  // Reopen on the last city searched; the first time, the welcome card
+  // suggests "use my location" (the app never asks for it by itself)
   const lastPlace = state.recent[0];
-  if (lastPlace) {
-    searchRecent(lastPlace);
-  } else {
-    $("city-input").value = DEFAULT_CITY;
-    searchByName(DEFAULT_CITY);
-  }
+  if (lastPlace) searchRecent(lastPlace);
 }
 
 init();

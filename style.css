@@ -220,6 +220,41 @@ main.wrap { padding-bottom: 32px; }
   font-size: 1.1rem;
 }
 
+/* Welcome card (no city yet): suggests "use my location" */
+.welcome {
+  text-align: center;
+  padding: 22px 18px;
+  border-top: 5px solid var(--green);
+}
+
+.welcome h2 { font-size: 1.3rem; }
+
+.welcome-text {
+  margin: 8px auto 16px;
+  max-width: 30em;
+  color: var(--muted);
+}
+
+.big-button {
+  border: none;
+  background: var(--green);
+  color: var(--white);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  padding: 12px 22px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(25, 80, 50, 0.25);
+}
+
+.big-button:hover { background: var(--green-dark); }
+
+.big-button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
 /* Weather: compact, two lines */
 .city {
   color: var(--muted);
@@ -451,6 +486,15 @@ main.wrap { padding-bottom: 32px; }
   }
 
   .message { grid-area: message; margin: 0; }
+
+  /* Welcome card takes the weather's place, top right */
+  .welcome {
+    grid-area: weather;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
 
   .weather {
     grid-area: weather;

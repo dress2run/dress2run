@@ -55,6 +55,13 @@
     <p class="message" id="message" role="status" aria-live="polite" hidden></p>
 
     <div class="results">
+      <!-- Welcome: shown when no city is displayed, suggests "use my location" -->
+      <section class="card welcome" id="welcome" hidden>
+        <h2 id="welcome-title"></h2>
+        <p class="welcome-text" id="welcome-text"></p>
+        <button type="button" class="big-button" id="welcome-location"></button>
+      </section>
+
       <!-- F2: current weather, compact -->
       <section class="card weather" id="weather" hidden>
         <h2 class="city" id="city-name"></h2>
@@ -77,10 +84,10 @@
       <section class="card outfit" id="outfit" hidden>
         <div class="outfit-head">
           <h2 id="outfit-title"></h2>
-          <!-- Feels-like band and adjusted temperature, on the right -->
+          <!-- One green pill on the right: the feels-like band,
+               or the adjusted temperature when a switch is on -->
           <div class="outfit-temps">
             <p class="band" id="outfit-band"></p>
-            <p class="adjusted" id="outfit-adjusted" hidden></p>
           </div>
         </div>
         <div class="groups" id="outfit-groups"></div>

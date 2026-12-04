@@ -1,0 +1,473 @@
+:root {
+  --green: #2e8656;
+  --green-dark: #1f6640;
+  --green-soft: #e8f5ee;
+  --ink: #2f3a45;
+  --muted: #66727f;
+  --white: #ffffff;
+  --error-bg: #fff4e5;
+  --error-ink: #8a4b00;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--green-soft);
+  min-height: 100vh;
+}
+
+.wrap {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 14px;
+}
+
+p { margin: 0; }
+
+/* ---------- Header (green area, kept compact) ---------- */
+.hero {
+  background: var(--green);
+  color: var(--white);
+  padding: 10px 0 12px;
+  border-radius: 0 0 22px 22px;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: 0.3px;
+}
+
+/* Search */
+.search {
+  display: flex;
+  gap: 6px;
+  background: var(--white);
+  padding: 5px;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(25, 80, 50, 0.2);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  font-size: 1.05rem;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--ink);
+}
+
+.search input:focus { outline: 2px solid var(--green); }
+
+.search button {
+  border: none;
+  background: var(--green-dark);
+  color: var(--white);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0 16px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.search button:hover { background: var(--green); }
+
+/* Two-option switches (language, runner profile) */
+.pill-toggle {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.pill-toggle button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--white);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pill-toggle button:hover { background: rgba(255, 255, 255, 0.14); }
+
+.pill-toggle button[aria-pressed="true"] {
+  background: var(--white);
+  color: var(--green-dark);
+}
+
+.pill-toggle.small button {
+  font-size: 0.78rem;
+  padding: 4px 10px;
+}
+
+/* Both switches on one row; they stack only on narrow phones */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.controls .pill-toggle button {
+  font-size: 0.8rem;
+  padding: 5px 8px;
+}
+
+/* Recent cities: one line that scrolls sideways */
+.recent {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.recent-icon { font-size: 0.9rem; }
+
+.recent-list {
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.recent-list::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: transparent;
+  color: var(--white);
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 3px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.chip:hover { background: rgba(255, 255, 255, 0.16); }
+
+/* "Use my location": a filled chip so it stands out from recent cities */
+.chip-location {
+  background: var(--white);
+  color: var(--green-dark);
+  border-color: var(--white);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip-location:hover { background: var(--green-soft); }
+
+.recent-icon { margin-left: 4px; }
+
+button:focus-visible {
+  outline: 3px solid #ffd166;
+  outline-offset: 2px;
+}
+
+/* ---------- Main ---------- */
+main.wrap { padding-bottom: 32px; }
+
+.message {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--muted);
+  text-align: center;
+}
+
+.message.error {
+  background: var(--error-bg);
+  color: var(--error-ink);
+}
+
+.results {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: 0 3px 12px rgba(25, 80, 50, 0.08);
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+/* Weather: compact, two lines */
+.city {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.9rem !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.emoji { font-size: 2.2rem; line-height: 1; }
+
+.temp {
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.now-text { min-width: 0; }
+
+.description {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.feels {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  background: var(--green-soft);
+  border-radius: 10px;
+  font-size: 0.92rem;
+}
+
+.stats b { font-weight: 700; }
+
+/* Outfit: the star of the page */
+.outfit { border-top: 5px solid var(--green); }
+
+.outfit-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Feels-like band + adjusted temperature, on the right */
+.outfit-temps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  text-align: right;
+}
+
+.outfit h2 {
+  font-size: 1.2rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.band {
+  white-space: nowrap;
+  padding: 3px 11px;
+  background: var(--green);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 0.88rem;
+  border-radius: 999px;
+}
+
+.adjusted {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Groups stacked head to feet: Tête, Haut, Mains, Bas, Pieds */
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.group {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: baseline;
+  gap: 10px;
+  background: var(--green-soft);
+  border-radius: 10px;
+  padding: 6px 12px;
+}
+
+.group h3 {
+  margin: 0;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--green-dark);
+}
+
+.group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group li {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* 7-day forecast */
+.days {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: minmax(90px, 1.2fr) 32px 36px 1fr 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--green-soft);
+}
+
+.day:last-child { border-bottom: none; }
+
+.day-name { font-weight: 600; }
+
+.day-emoji {
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.day-low {
+  color: var(--muted);
+  text-align: right;
+}
+
+.day-high { font-weight: 700; }
+
+.day-bar {
+  position: relative;
+  height: 6px;
+  background: var(--green-soft);
+  border-radius: 999px;
+}
+
+.day-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--green);
+  border-radius: 999px;
+}
+
+.credit {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* ---------- Large screens ----------
+   Top left: language, city, switches   | Top right: today's weather
+   Full width: outfit
+   Full width: 7-day forecast                                        */
+@media (min-width: 860px) {
+  .page {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 20px 20px 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "controls weather"
+      "message  message"
+      "outfit   outfit"
+      "forecast forecast"
+      "credit   credit";
+    gap: 16px;
+  }
+
+  /* Let the cards inside <main> sit directly in the page grid */
+  main.wrap,
+  .results { display: contents; }
+
+  .hero {
+    grid-area: controls;
+    border-radius: var(--radius);
+    padding: 16px 0;
+  }
+
+  .hero .wrap {
+    max-width: none;
+    padding: 0 18px;
+  }
+
+  .message { grid-area: message; margin: 0; }
+
+  .weather {
+    grid-area: weather;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 18px 22px;
+  }
+
+  .emoji { font-size: 3rem; }
+  .temp { font-size: 3.6rem; }
+  .description { font-size: 1.2rem; }
+
+  .outfit { grid-area: outfit; }
+
+  .forecast { grid-area: forecast; }
+
+  .day { grid-template-columns: 130px 36px 40px 1fr 40px; }
+
+  .credit { grid-area: credit; margin-top: 0; }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+[hidden] { display: none !important; }

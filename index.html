@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dress2Run</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+  <header class="hero">
+    <div class="wrap">
+      <!-- Title + F7 language switch on one row -->
+      <div class="title-row">
+        <h1>Dress2Run</h1>
+        <div class="pill-toggle small" role="group" id="lang-group">
+          <button type="button" data-lang="fr">FR</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+      </div>
+
+      <!-- F1: city search -->
+      <form class="search" id="search-form" novalidate>
+        <label for="city-input" class="visually-hidden" id="city-label"></label>
+        <input id="city-input" type="text" autocomplete="off" spellcheck="false">
+        <button type="submit" id="search-button"></button>
+      </form>
+
+      <!-- F8: runner profile -->
+      <div class="controls">
+        <span class="visually-hidden" id="cold-label"></span>
+        <div class="pill-toggle" role="group" aria-labelledby="cold-label">
+          <button type="button" data-setting="cold" data-value="false" id="btn-not-cold"></button>
+          <button type="button" data-setting="cold" data-value="true" id="btn-cold"></button>
+        </div>
+        <span class="visually-hidden" id="session-label"></span>
+        <div class="pill-toggle" role="group" aria-labelledby="session-label">
+          <button type="button" data-setting="intense" data-value="false" id="btn-easy"></button>
+          <button type="button" data-setting="intense" data-value="true" id="btn-intense"></button>
+        </div>
+      </div>
+
+      <!-- F9: use my location + F6: recent cities, one scrollable line -->
+      <div class="recent" id="recent">
+        <button type="button" class="chip chip-location" id="btn-location"></button>
+        <span class="recent-icon" id="recent-icon" aria-hidden="true">🕘</span>
+        <span class="visually-hidden" id="recent-label"></span>
+        <div class="recent-list" id="recent-list" role="group" aria-labelledby="recent-label"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- F4: friendly messages -->
+    <p class="message" id="message" role="status" aria-live="polite" hidden></p>
+
+    <div class="results">
+      <!-- F2: current weather, compact -->
+      <section class="card weather" id="weather" hidden>
+        <h2 class="city" id="city-name"></h2>
+        <div class="now">
+          <span class="emoji" id="weather-emoji" aria-hidden="true"></span>
+          <span class="temp" id="temp"></span>
+          <div class="now-text">
+            <p class="description" id="description"></p>
+            <p class="feels" id="feels-like"></p>
+          </div>
+        </div>
+        <ul class="stats">
+          <li id="stat-humidity"><span aria-hidden="true">💧</span><span class="visually-hidden" id="label-humidity"></span> <b id="humidity"></b></li>
+          <li id="stat-wind"><span aria-hidden="true">💨</span><span class="visually-hidden" id="label-wind"></span> <b id="wind"></b></li>
+          <li id="stat-rain"><span aria-hidden="true">☔</span><span class="visually-hidden" id="label-rain"></span> <b id="rain"></b></li>
+        </ul>
+      </section>
+
+      <!-- F3: running outfit -->
+      <section class="card outfit" id="outfit" hidden>
+        <div class="outfit-head">
+          <h2 id="outfit-title"></h2>
+          <!-- Feels-like band and adjusted temperature, on the right -->
+          <div class="outfit-temps">
+            <p class="band" id="outfit-band"></p>
+            <p class="adjusted" id="outfit-adjusted" hidden></p>
+          </div>
+        </div>
+        <div class="groups" id="outfit-groups"></div>
+      </section>
+
+      <!-- F5: 7-day forecast -->
+      <section class="card forecast" id="forecast" hidden>
+        <h2 id="forecast-title"></h2>
+        <ol class="days" id="forecast-days"></ol>
+      </section>
+    </div>
+
+    <footer class="credit" id="credit"></footer>
+  </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

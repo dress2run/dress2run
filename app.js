@@ -254,7 +254,8 @@ const COLD_OFFSET = -3;
 const SESSION_OFFSET = { easy: 0, intense: 4, long: 2, race: 7 };
 const SESSIONS = Object.keys(SESSION_OFFSET);
 
-// Arm sleeves: added when the REAL temperature is below this and the top is short
+// Arm sleeves: added when the FEELS-LIKE temperature (as shown, before the
+// runner-profile adjustment) is below this and the top is short
 const ARM_SLEEVES_BELOW = 8;
 
 // Tips thresholds
@@ -597,7 +598,7 @@ function renderOutfit() {
   const feels = round(state.weather.current.apparent_temperature);
   const offset = profileOffset();
   const adjusted = feels + offset;
-  const outfit = buildOutfit(OUTFIT_BANDS[pickBandIndex(adjusted)], state.weather.current.temperature_2m);
+  const outfit = buildOutfit(OUTFIT_BANDS[pickBandIndex(adjusted)], feels);
 
   // One green pill: the feels-like temperature, plus the adjusted one when a switch is on
   const pill = $("outfit-band");
@@ -632,13 +633,13 @@ function renderOutfit() {
   renderTips(outfit);
 }
 
-// The band's outfit, plus arm sleeves when it's really cold for a short top
-function buildOutfit(band, realTemp) {
+// The band's outfit, plus arm sleeves when it feels cold for a short top
+function buildOutfit(band, feels) {
   const outfit = {};
   for (const key of GROUP_ORDER) outfit[key] = [...(band.items[key] || [])];
   const shortTop = outfit.top.includes("shortSleeve") || outfit.top.includes("tankTop");
-  // Rounded like the temperature shown on screen (7.6 °C shows "8 °C": no sleeves)
-  if (shortTop && round(realTemp) < ARM_SLEEVES_BELOW) outfit.top.push("armSleeves");
+  // "feels" is already rounded, like the "Ressenti" shown on screen
+  if (shortTop && feels < ARM_SLEEVES_BELOW) outfit.top.push("armSleeves");
   return outfit;
 }
 

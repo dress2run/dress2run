@@ -32,6 +32,8 @@ const TEXT = {
     adjusted: (from, to, reasons) => `Ressenti ${from} °C → Ajusté à ${to} °C (${reasons})`,
     reasonCold: "frileux",
     reasonSession: { intense: "intense", long: "sortie longue", race: "compét" },
+    fuelButton: "Ton carburant avec Fuel2Run",
+    fuelText: "Ta tenue est prête… et ton carburant ? Fuel2Run, ton partenaire pour planifier glucides et hydratation jusqu'à l'arrivée.",
     tipsTitle: "Conseils",
     tips: {
       raceDrink: "Hydrate-toi bien la veille et le matin, puis aux ravitaillements",
@@ -131,6 +133,8 @@ const TEXT = {
     adjusted: (from, to, reasons) => `Feels like ${from} °C → Adjusted to ${to} °C (${reasons})`,
     reasonCold: "runs cold",
     reasonSession: { intense: "intense", long: "long run", race: "race" },
+    fuelButton: "Plan your fuel with Fuel2Run",
+    fuelText: "Outfit sorted… what about fuel? Fuel2Run, your partner to plan carbs and hydration all the way to the finish.",
     tipsTitle: "Tips",
     tips: {
       raceDrink: "Drink well the day before and that morning, then at the aid stations",
@@ -250,6 +254,8 @@ const ICONS = {
   wind: '<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
   umbrella: '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.5a2 2 0 0 0 4 0"/>',
   meal: '<path d="M6 3v7a2 2 0 0 0 4 0V3M8 10v11M17 21V3c-2 1.5-3 4-3 7v3h3"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  external: '<path d="M7 17 17 7M9 7h8v8"/>',
   snack: '<path d="M12 7.5C10 6 5 6 5 11.5c0 4 3 9 5 9 1 0 1.3-.5 2-.5s1 .5 2 .5c2 0 5-5 5-9 0-5.5-5-5.5-7-4z"/><path d="M12 7.5c0-2 1-3.5 3-4.5"/>',
   // Clothing (F12)
   beanie: '<path d="M5 16a7 7 0 0 1 14 0"/><rect x="4" y="16" width="16" height="4" rx="1"/><circle cx="12" cy="6.5" r="1.5"/>',
@@ -560,6 +566,10 @@ function renderStaticText() {
   $("session-label").textContent = tx.sessionLabel;
   for (const session of SESSIONS) setLabel($(`btn-${session}`), SESSION_ICON[session], tx.sessions[session]);
   setLabel($("tips-title"), "bulb", tx.tipsTitle);
+  // Fuel2Run link: bolt, name, and an arrow saying it opens another site
+  setLabel($("fuel-link"), "bolt", tx.fuelButton);
+  $("fuel-link").append(icon("external"));
+  $("fuel-text").textContent = tx.fuelText;
   $("recent-label").textContent = tx.recentLabel;
   const canLocate = "geolocation" in navigator;
   $("welcome-title").textContent = tx.welcomeTitle;
@@ -690,6 +700,7 @@ function renderOutfit() {
     container.appendChild(group);
   }
   $("outfit").hidden = false;
+  $("fuel").hidden = false; // the Fuel2Run link comes with the outfit
   fitPill(); // must run once the card is visible, to measure it
   renderTips(outfit);
 }
@@ -789,6 +800,7 @@ function renderResults() {
   if (!state.weather) {
     $("weather").hidden = true;
     $("outfit").hidden = true;
+    $("fuel").hidden = true;
     $("tips").hidden = true;
     $("forecast").hidden = true;
     return;

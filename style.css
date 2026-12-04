@@ -55,6 +55,7 @@ p { margin: 0; }
 .pill-toggle button,
 .chip,
 .big-button,
+.fuel-button,
 .tips h2 {
   display: inline-flex;
   align-items: center;
@@ -486,6 +487,30 @@ main.wrap { padding-bottom: 32px; }
   color: var(--green);
 }
 
+/* F13: Fuel2Run link. Phone: button on top, text under it.
+   Large screen: side by side (see below). */
+.fuel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.fuel-button {
+  justify-content: center;
+  text-decoration: none;
+  font-size: 0.98rem;
+  padding: 11px 16px;
+}
+
+.fuel-text {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
 /* Tips: short, under the outfit */
 .tips h2 { font-size: 1.05rem; }
 
@@ -585,6 +610,7 @@ main.wrap { padding-bottom: 32px; }
       "controls weather"
       "message  message"
       "outfit   outfit"
+      "fuel     fuel"
       "tips     tips"
       "forecast forecast"
       "credit   credit";
@@ -641,6 +667,18 @@ main.wrap { padding-bottom: 32px; }
   /* Wide screen: pill on the same line as the title, on the right */
   .outfit-head { flex-wrap: nowrap; align-items: center; }
   .outfit-temps { flex: 1 1 auto; }
+
+  .fuel {
+    grid-area: fuel;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 18px;
+  }
+
+  .fuel-button { flex: 0 0 auto; }
+
+  .fuel-text { text-align: left; }
 
   .tips { grid-area: tips; }
 

@@ -200,6 +200,7 @@ const state = {
   weather: null,
   message: null, // { kind, detail }
   slot: null, // F14: { date, time } received from Train2Run, for this visit only
+  carry: null, // F13: { dur, km, … } of that session, passed on to Fuel2Run
 };
 
 const t = () => TEXT[state.lang];
@@ -322,10 +323,18 @@ function readLink() {
   const city = (p.get("city") || "").trim();
   if (city && city.length <= 80) link.city = city;
   if (p.get("lang") === "fr" || p.get("lang") === "en") link.lang = p.get("lang");
+  // Session details for Fuel2Run: only passed on, Fuel2Run checks them against its own limits
+  link.carry = {};
+  for (const key of CARRY_KEYS) {
+    const value = Number((p.get(key) || "").replace(",", "."));
+    if (Number.isFinite(value) && value > 0 && value < 1000) link.carry[key] = String(value);
+  }
   // Remove it from the address, so a reload applies nothing again
   history.replaceState(null, "", location.pathname + location.search);
   return link;
 }
+
+const CARRY_KEYS = ["dur", "km", "dplus", "weight", "age", "vo2", "hrMax"];
 
 function fuelHref() {
   const base = "https://fuel2run.github.io/Fuel2Run/";
@@ -334,6 +343,8 @@ function fuelHref() {
   const p = new URLSearchParams({ src: "dress", type: Outfit.TO_TYPE[state.session], lang: state.lang });
   if (typeof v.temperature === "number") p.set("temp", String(round(v.temperature)));
   if (v.isSlot) { p.set("date", state.slot.date); p.set("time", state.slot.time); }
+  // The Train2Run session is still on screen: pass on its duration, distance and profile
+  if (state.slot && state.carry) for (const [key, value] of Object.entries(state.carry)) p.set(key, value);
   return `${base}#${p}`;
 }
 
@@ -831,6 +842,7 @@ function init() {
     if (link.lang) state.lang = link.lang;
     if (link.session) state.session = link.session;
     if (link.date) state.slot = { date: link.date, time: link.time };
+    state.carry = link.carry;
   }
 
   renderAll();

@@ -322,6 +322,7 @@ function readLink() {
   if (type) link.session = type;
   const city = (p.get("city") || "").trim();
   if (city && city.length <= 80) link.city = city;
+  else if (p.get("here") === "1") link.here = true;
   if (p.get("lang") === "fr" || p.get("lang") === "en") link.lang = p.get("lang");
   // Session details for Fuel2Run: only passed on, Fuel2Run checks them against its own limits
   link.carry = {};
@@ -691,7 +692,8 @@ function setMessage(kind, detail) {
 
 let retryLastSearch = null; // used to reload by itself when internet comes back
 
-async function showPlace(placePromise, searchId) {
+// note: a message kept on screen with the results (e.g. why my position was not used)
+async function showPlace(placePromise, searchId, note = null) {
   try {
     const place = await placePromise;
     const weather = await getWeather(place);
@@ -699,7 +701,7 @@ async function showPlace(placePromise, searchId) {
 
     state.place = place;
     state.weather = weather;
-    setMessage(null);
+    setMessage(note);
     if (!place.isMyLocation) addRecent(place); // my position is never saved
     renderResults();
   } catch (error) {
@@ -727,24 +729,26 @@ function searchByName(rawName) {
   showPlace(findCity(name), searchId);
 }
 
-function searchRecent(place) {
+function searchRecent(place, note = null) {
   $("city-input").value = place.name;
   retryLastSearch = () => searchRecent(place);
   const searchId = ++latestSearch;
   setMessage("loading");
-  showPlace(Promise.resolve(place), searchId);
+  showPlace(Promise.resolve(place), searchId, note);
 }
 
 // F9: weather where I am, using the browser's location permission
 const GEO_ERRORS = { 1: "geoDenied", 2: "geoUnavailable", 3: "geoUnavailable" };
 
-function searchMyLocation() {
+// fallback: a place to show instead when my position cannot be used (link from Train2Run), with the reason kept on screen
+function searchMyLocation(fallback = null) {
   if (!("geolocation" in navigator)) {
-    setMessage("geoUnsupported");
+    if (fallback) searchRecent(fallback, "geoUnsupported");
+    else setMessage("geoUnsupported");
     return;
   }
   const searchId = ++latestSearch;
-  retryLastSearch = searchMyLocation;
+  retryLastSearch = () => searchMyLocation(fallback);
   setMessage("locating");
 
   navigator.geolocation.getCurrentPosition(
@@ -761,8 +765,10 @@ function searchMyLocation() {
     },
     (error) => {
       if (searchId !== latestSearch) return;
-      // Keep the current results on screen, just explain what happened
-      setMessage(GEO_ERRORS[error.code] || "geoUnavailable");
+      const kind = GEO_ERRORS[error.code] || "geoUnavailable";
+      // Show my last city instead, if any; otherwise keep the screen and just explain what happened
+      if (fallback) searchRecent(fallback, kind);
+      else setMessage(kind);
     },
     { timeout: 15000, maximumAge: 5 * 60 * 1000 }
   );
@@ -801,8 +807,8 @@ function init() {
 
   // F9: use my location (hidden if the browser can't do it)
   $("btn-location").hidden = !("geolocation" in navigator);
-  $("btn-location").addEventListener("click", searchMyLocation);
-  $("welcome-location").addEventListener("click", searchMyLocation);
+  $("btn-location").addEventListener("click", () => searchMyLocation());
+  $("welcome-location").addEventListener("click", () => searchMyLocation());
 
   // F6: recent cities
   $("recent-list").addEventListener("click", (event) => {
@@ -852,9 +858,15 @@ function init() {
     searchByName(link.city);
     return;
   }
+  const lastPlace = state.recent[0];
+  // "Prepare my outfit" from Train2Run with no city chosen there: my position,
+  // asked because I clicked for it (else my last city, with the reason shown)
+  if (link && link.here) {
+    searchMyLocation(lastPlace || null);
+    return;
+  }
   // Reopen on the last city searched; the first time, the welcome card
   // suggests "use my location" (the app never asks for it by itself)
-  const lastPlace = state.recent[0];
   if (lastPlace) searchRecent(lastPlace);
 }
 

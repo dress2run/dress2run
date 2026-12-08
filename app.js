@@ -52,8 +52,7 @@ const TEXT = {
     now: "Maint.",
     hourLabel: (h) => `${h} h`,
     rainHour: "Pluie à cette heure",
-    // F17: outfit sections and products from Fusion
-    sections: { top: "Haut", bottom: "Bas", extras: "Accessoires" },
+    // F17: products from Fusion (section names come from outfit.js)
     shopLoading: "Je cherche chez Fusion…",
     shopEmpty: "Rien en stock chez Fusion pour l'instant.",
     shopError: "La boutique Fusion ne répond pas pour le moment.",
@@ -118,8 +117,7 @@ const TEXT = {
     now: "Now",
     hourLabel: (h) => `${h}:00`,
     rainHour: "Rain at that time",
-    // F17: outfit sections and products from Fusion
-    sections: { top: "Top", bottom: "Bottom", extras: "Accessories" },
+    // F17: products from Fusion (section names come from outfit.js)
     shopLoading: "Looking at Fusion…",
     shopEmpty: "Nothing in stock at Fusion right now.",
     shopError: "The Fusion shop isn't answering right now.",
@@ -682,7 +680,7 @@ function renderOutfit() {
 
   // F17: three sections. Top and Bottom (socks included) as cards,
   // Accessories (head, hands, arm sleeves) as chips on one line.
-  const sections = outfitSections(outfit);
+  const sections = Outfit.sections(outfit); // shared with Train2Run
   const all = [...sections.top, ...sections.bottom, ...sections.extras];
   if (!all.includes(state.openItem)) state.openItem = null;
   const blocks = [];
@@ -713,16 +711,6 @@ function renderOutfit() {
 /* =========================================================
    F17: clothing cards and Fusion products
    ========================================================= */
-// The outfit's pieces in three sections; the rules (outfit.js) don't change
-function outfitSections(groups) {
-  const top = groups.top.filter((item) => item !== "armSleeves");
-  return {
-    top,
-    bottom: [...groups.bottom, ...groups.feet], // socks belong to every outfit: with the bottom
-    extras: [...groups.head, ...groups.hands, ...groups.top.filter((item) => item === "armSleeves")],
-  };
-}
-
 function sectionBlock(title, children) {
   const block = make("div", "outfit-section");
   block.append(make("h3", "section-title", title), ...children);

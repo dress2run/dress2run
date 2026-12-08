@@ -709,7 +709,7 @@ function fitPill() {
 function renderOutfit() {
   const tx = t();
   const v = view();
-  const result = Outfit.build(v.apparent, state.cold, state.session);
+  const result = Outfit.build(v.apparent, state.cold, state.session, v);
   const feels = result.feels;
   const adjusted = result.adjusted;
   const outfit = result.groups;

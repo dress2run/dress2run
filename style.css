@@ -647,6 +647,7 @@ button.piece-head:focus-visible { outline-offset: -2px; }
 }
 
 .hours-list {
+  position: relative; /* so the chosen hour can be centred (offsetLeft) */
   display: flex;
   gap: 2px;
   overflow-x: auto;
@@ -780,18 +781,41 @@ button.piece-head:focus-visible { outline-offset: -2px; }
   padding: 0;
 }
 
+/* F11: each day is a button; the chosen one is light green with a green bar */
 .day {
+  width: 100%;
   display: grid;
   grid-template-columns: minmax(90px, 1.2fr) 32px 36px 1fr 36px;
   align-items: center;
   gap: 8px;
-  padding: 8px 0;
+  padding: 8px 6px;
+  border: none;
   border-bottom: 1px solid var(--line);
+  background: transparent;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
 }
 
-.day:last-child { border-bottom: none; }
+.days li:last-child .day { border-bottom: none; }
+
+.day:hover { background: var(--page); }
+
+.day[aria-pressed="true"],
+.day[aria-pressed="true"]:hover {
+  background: var(--green-soft);
+  box-shadow: inset 3px 0 0 var(--green);
+}
+
+.day[aria-pressed="true"] .day-name { color: var(--green-dark); font-weight: 700; }
+
+.day:focus-visible { outline-offset: -2px; }
 
 .day-name { font-weight: 600; }
+
+/* F11: the chosen day, before the place name in the weather block */
+.city-day { color: var(--green-dark); font-weight: 700; }
 
 .day-emoji {
   font-size: 1.25rem;

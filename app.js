@@ -253,7 +253,8 @@ const state = {
   message: null, // { kind, detail }
   slot: null, // F14: { date, time } received from Train2Run, for this visit only
   carry: null, // F13: { dur, km, … } of that session, passed on to Fuel2Run
-  hour: null, // F16: "HH:00" today chosen in the hour strip (null = now), not saved
+  day: null, // F11: "YYYY-MM-DD" chosen in the 7-day forecast (null = today), not saved
+  hour: null, // F16: "HH:00" chosen in the hour strip (null = now), not saved
   openItem: null, // F17: the clothing card showing its products
 };
 
@@ -345,8 +346,8 @@ function view() {
   const w = state.weather;
   const atSlot = state.slot ? Outfit.atSlot(w, state.slot.date, state.slot.time) : null;
   if (atSlot) return { ...atSlot, isSlot: true, isAt: true };
-  // F16: an hour of today chosen in the hour strip
-  const atHour = state.hour ? Outfit.atSlot(w, today(), state.hour) : null;
+  // F11 / F16: a day chosen in the 7-day forecast and an hour in the hour strip
+  const atHour = state.hour ? Outfit.atSlot(w, state.day || today(), state.hour) : null;
   if (atHour) return { ...atHour, isSlot: false, isAt: true };
   const c = w.current;
   const rainList = w.daily.precipitation_probability_max;
@@ -366,6 +367,28 @@ function view() {
 // Today's date at the place shown ("YYYY-MM-DD", local to that place)
 function today() {
   return state.weather.daily.time[0];
+}
+
+// The current hour at the place shown, as "HH:00"
+function currentHour() {
+  const h = parseInt(String(state.weather.current.time || "").slice(11, 13), 10);
+  return `${String(Number.isFinite(h) ? h : 12).padStart(2, "0")}:00`;
+}
+
+// "Jeudi 10 déc." / "Thursday, Dec 10"
+function dayLabel(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return capitalize(new Intl.DateTimeFormat(state.lang, { weekday: "long", day: "numeric", month: "short" })
+    .format(new Date(y, m - 1, d)));
+}
+
+// Start of the pill when a day or hour is chosen: "15 h", or "Jeu. 10 h" on another day
+function chosenLabel() {
+  const hour = t().hourLabel(parseInt(state.hour, 10));
+  if (!state.day) return hour;
+  const [y, m, d] = state.day.split("-").map(Number);
+  const weekday = new Intl.DateTimeFormat(state.lang, { weekday: "short" }).format(new Date(y, m - 1, d));
+  return `${capitalize(weekday)} ${hour}`;
 }
 
 /* =========================================================
@@ -575,8 +598,12 @@ function renderWeather() {
   const [description, emoji] = describeWeather(v.code, v.isDay);
   const rain = v.rain;
 
-  if (state.place.isMyLocation) setLabel($("city-name"), "pin", placeName(state.place));
-  else $("city-name").textContent = placeName(state.place);
+  // The place, after the chosen day if any (F11), so a long place name is cut, not the day
+  const city = [];
+  if (state.place.isMyLocation) city.push(icon("pin"));
+  if (state.day) city.push(make("span", "city-day", `${dayLabel(state.day)} · `));
+  city.push(make("span", "", placeName(state.place)));
+  $("city-name").replaceChildren(...city);
   $("weather-emoji").textContent = emoji;
   // Big: the feels-like temperature (what the outfit is chosen on); small: the real one
   $("temp").textContent = `${round(v.apparent)} °C`;
@@ -604,7 +631,8 @@ function renderHours() {
     return;
   }
   const tx = t();
-  const day = today();
+  const day = state.day || today(); // F11: the day chosen in the 7-day forecast
+  const isToday = day === today();
   const nowHour = parseInt(String(w.current.time || "").slice(11, 13), 10);
   const buttons = [];
   const add = (value, label, code, isDay, apparent) => {
@@ -620,17 +648,40 @@ function renderHours() {
     button.append(make("span", "hour-time", label), pic, make("span", "hour-feels", `${feels}°`));
     buttons.push(button);
   };
-  add("", tx.now, w.current.weather_code, w.current.is_day, w.current.apparent_temperature);
+  // Today: "Now", then the later hours. Another day: its 24 hours.
+  if (isToday) add("", tx.now, w.current.weather_code, w.current.is_day, w.current.apparent_temperature);
   h.time.forEach((time, i) => {
     const hour = parseInt(String(time).slice(11, 13), 10);
-    if (String(time).slice(0, 10) !== day || !(hour > nowHour)) return; // later today only
+    if (String(time).slice(0, 10) !== day) return;
+    if (isToday && !(hour > nowHour)) return; // today: later hours only
     if (typeof h.apparent_temperature[i] !== "number") return;
     add(String(time).slice(11, 16), tx.hourLabel(hour), h.weather_code ? h.weather_code[i] : null,
       h.is_day ? h.is_day[i] === 1 : true, h.apparent_temperature[i]);
   });
-  $("hours-list").replaceChildren(...buttons);
+  const list = $("hours-list");
+  list.replaceChildren(...buttons);
   $("hours-label").textContent = tx.hoursLabel;
   box.hidden = false;
+  // The chosen hour sits in the middle of the strip
+  const chosen = buttons.find((button) => button.getAttribute("aria-pressed") === "true");
+  list.scrollLeft = chosen ? Math.max(0, chosen.offsetLeft - (list.clientWidth - chosen.offsetWidth) / 2) : 0;
+}
+
+// F11: a day tapped in the 7-day forecast, at the current hour of that day
+function chooseDay(date) {
+  if (state.slot) {
+    // Leaves the Train2Run session, like "Back to now", but for that day
+    state.slot = null;
+    state.session = loadSession();
+    renderToggles();
+  }
+  const isToday = date === today();
+  state.day = isToday ? null : date;
+  state.hour = isToday ? null : currentHour();
+  renderResults();
+  // On a phone the forecast is at the bottom: go back up to the weather and outfit
+  const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("weather").scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
 }
 
 function chooseHour(value) {
@@ -675,7 +726,7 @@ function renderOutfit() {
   }
   // F16: an hour chosen in the strip starts the pill, e.g. "18 h · Ressenti 4 °C"
   if (v.isAt && !v.isSlot) {
-    pill.textContent = `${tx.hourLabel(parseInt(state.hour, 10))} · ${pill.textContent}`;
+    pill.textContent = `${chosenLabel()} · ${pill.textContent}`; // F11: "Jeu. 10 h · …" on another day
   }
 
   // F17: three sections. Top and Bottom (socks included) as cards,
@@ -888,12 +939,20 @@ function renderForecast() {
 
   const list = $("forecast-days");
   list.replaceChildren();
+  // F11: each day is a button; the chosen one (today by default) is marked.
+  // None is marked while a Train2Run session is shown.
+  const chosenDay = state.slot ? null : state.day || today();
   d.time.forEach((isoDate, i) => {
     const [y, m, day] = isoDate.split("-").map(Number);
     const label = i === 0 ? tx.today : capitalize(dayFormat.format(new Date(y, m - 1, day)));
     const [description, emoji] = describeWeather(d.weather_code[i], true);
 
-    const row = make("li", "day");
+    const item = make("li");
+    const row = make("button", "day");
+    row.type = "button";
+    row.dataset.date = isoDate;
+    row.setAttribute("aria-pressed", String(isoDate === chosenDay));
+    item.appendChild(row);
     row.appendChild(make("span", "day-name", label));
 
     const icon = make("span", "day-emoji", emoji);
@@ -918,7 +977,7 @@ function renderForecast() {
     high.setAttribute("aria-label", `${tx.high} ${highs[i]} °C`);
     row.appendChild(high);
 
-    list.appendChild(row);
+    list.appendChild(item);
   });
   $("forecast").hidden = false;
 }
@@ -929,8 +988,8 @@ function renderResults() {
   $("welcome").hidden = Boolean(state.weather) || Boolean(busy);
 
   renderSlot();
-  renderHours();
   if (!state.weather) {
+    renderHours(); // hides it
     $("weather").hidden = true;
     $("outfit").hidden = true;
     $("fuel").hidden = true;
@@ -939,6 +998,7 @@ function renderResults() {
     return;
   }
   renderWeather();
+  renderHours(); // once the weather block is visible, to centre the chosen hour
   renderOutfit();
   renderForecast();
 }
@@ -985,7 +1045,8 @@ async function showPlace(placePromise, searchId, note = null) {
 
     state.place = place;
     state.weather = weather;
-    state.hour = null; // F16: each new search starts at "now"
+    state.day = null; // F11 / F16: each new search starts at today, "now"
+    state.hour = null;
     state.openItem = null;
     setMessage(note);
     if (!place.isMyLocation) addRecent(place); // my position is never saved
@@ -1100,6 +1161,12 @@ function init() {
   $("hours-list").addEventListener("click", (event) => {
     const button = event.target.closest("[data-hour]");
     if (button) chooseHour(button.dataset.hour);
+  });
+
+  // F11: choose a day in the 7-day forecast
+  $("forecast-days").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-date]");
+    if (button && state.weather) chooseDay(button.dataset.date);
   });
 
   // F17: open or close a clothing card's products (one at a time)

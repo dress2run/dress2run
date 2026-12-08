@@ -25,6 +25,8 @@ const TEXT = {
     loading: "Je regarde la météo…",
     locating: "Je cherche ta position…",
     feelsLike: (t) => `Ressenti ${t} °C`,
+    // Under the big feels-like number: the real temperature
+    realTemp: (t) => `Ressenti · réel ${t} °C`,
     humidity: "Humidité",
     wind: "Vent",
     rain: "Pluie aujourd'hui",
@@ -45,6 +47,17 @@ const TEXT = {
     slotLater: (date) => `Ta séance Train2Run : prévision disponible à partir du ${date}. Voici la météo d'aujourd'hui.`,
     backToNow: "Revenir à maintenant",
     at: "à",
+    // F16: hour by hour
+    hoursLabel: "Heure de ta sortie",
+    now: "Maint.",
+    hourLabel: (h) => `${h} h`,
+    rainHour: "Pluie à cette heure",
+    // F17: outfit sections and products from Fusion
+    sections: { top: "Haut", bottom: "Bas", extras: "Accessoires" },
+    shopLoading: "Je cherche chez Fusion…",
+    shopEmpty: "Rien en stock chez Fusion pour l'instant.",
+    shopError: "La boutique Fusion ne répond pas pour le moment.",
+    shopAll: "Voir toute la gamme chez Fusion",
     credit: "Météo : Open-Meteo.com",
     errors: {
       empty: "Tape le nom d'une ville pour commencer.",
@@ -78,6 +91,8 @@ const TEXT = {
     loading: "Checking the weather…",
     locating: "Finding your location…",
     feelsLike: (t) => `Feels like ${t} °C`,
+    // Under the big feels-like number: the real temperature
+    realTemp: (t) => `Feels like · actual ${t} °C`,
     humidity: "Humidity",
     wind: "Wind",
     rain: "Rain today",
@@ -98,6 +113,17 @@ const TEXT = {
     slotLater: (date) => `Your Train2Run session: forecast available from ${date}. Here is today's weather.`,
     backToNow: "Back to now",
     at: "at",
+    // F16: hour by hour
+    hoursLabel: "Your run time",
+    now: "Now",
+    hourLabel: (h) => `${h}:00`,
+    rainHour: "Rain at that time",
+    // F17: outfit sections and products from Fusion
+    sections: { top: "Top", bottom: "Bottom", extras: "Accessories" },
+    shopLoading: "Looking at Fusion…",
+    shopEmpty: "Nothing in stock at Fusion right now.",
+    shopError: "The Fusion shop isn't answering right now.",
+    shopAll: "See the full range at Fusion",
     credit: "Weather: Open-Meteo.com",
     errors: {
       empty: "Type a city name to get started.",
@@ -131,7 +157,35 @@ const ICONS = Object.assign({
   bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
   bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   external: '<path d="M7 17 17 7M9 7h8v8"/>',
+  chevron: '<path d="m9 6 6 6-6 6"/>',
 }, Outfit.ICONS); // + clothing (F12) and tip icons
+
+/* =========================================================
+   F17: products from the Fusion shop (fusionworld.com, Shopify).
+   Each piece of clothing → one or more ranges ("collections").
+   keep / skip: optional filters on the product name. Gloves: no range.
+   ========================================================= */
+const SHOP = {
+  base: "https://fusionworld.com",
+  perPiece: 4,
+  items: {
+    beanie: { ranges: ["beanies"], keep: /beanie/i },
+    headband: { ranges: ["beanies"], keep: /headband|cap/i },
+    neckWarmer: { ranges: ["neck-gaiters"] },
+    longSleeve: { ranges: ["running-long-sleeve-shirts"] },
+    shortSleeve: { ranges: ["running-t-shirts"] },
+    tankTop: { ranges: ["running-singlets", "sports-bras"] },
+    extraLayers: { ranges: ["running-baselayers"], skip: /\bbra\b/i },
+    windbreaker: { ranges: ["running-jackets"] },
+    armSleeves: { ranges: ["arm-leg-warmers"], keep: /\barm\b/i },
+    tights: { ranges: ["running-tights"], skip: /short|3\/4/i }, // long tights only
+    shorts: { ranges: ["running-shorts"] },
+    warmSocks: { ranges: ["running-socks"] },
+    lightSocks: { ranges: ["running-socks"] },
+  },
+};
+// Products for other sports, never shown
+const SHOP_SKIP = /cycling|bike|swim/i;
 
 const SESSION_ICON = { easy: "easy", intense: "intense", long: "long", race: "race" };
 const SESSIONS = Outfit.SESSIONS;
@@ -201,6 +255,8 @@ const state = {
   message: null, // { kind, detail }
   slot: null, // F14: { date, time } received from Train2Run, for this visit only
   carry: null, // F13: { dur, km, … } of that session, passed on to Fuel2Run
+  hour: null, // F16: "HH:00" today chosen in the hour strip (null = now), not saved
+  openItem: null, // F17: the clothing card showing its products
 };
 
 const t = () => TEXT[state.lang];
@@ -290,7 +346,10 @@ function isCompleteWeather(data) {
 function view() {
   const w = state.weather;
   const atSlot = state.slot ? Outfit.atSlot(w, state.slot.date, state.slot.time) : null;
-  if (atSlot) return { ...atSlot, isSlot: true };
+  if (atSlot) return { ...atSlot, isSlot: true, isAt: true };
+  // F16: an hour of today chosen in the hour strip
+  const atHour = state.hour ? Outfit.atSlot(w, today(), state.hour) : null;
+  if (atHour) return { ...atHour, isSlot: false, isAt: true };
   const c = w.current;
   const rainList = w.daily.precipitation_probability_max;
   return {
@@ -302,7 +361,13 @@ function view() {
     isDay: c.is_day,
     rain: Array.isArray(rainList) ? rainList[0] : null,
     isSlot: false,
+    isAt: false,
   };
+}
+
+// Today's date at the place shown ("YYYY-MM-DD", local to that place)
+function today() {
+  return state.weather.daily.time[0];
 }
 
 /* =========================================================
@@ -515,16 +580,68 @@ function renderWeather() {
   if (state.place.isMyLocation) setLabel($("city-name"), "pin", placeName(state.place));
   else $("city-name").textContent = placeName(state.place);
   $("weather-emoji").textContent = emoji;
-  $("temp").textContent = `${round(v.temperature)} °C`;
+  // Big: the feels-like temperature (what the outfit is chosen on); small: the real one
+  $("temp").textContent = `${round(v.apparent)} °C`;
+  $("temp").setAttribute("aria-label", tx.feelsLike(round(v.apparent)));
   $("description").textContent = description;
-  $("feels-like").textContent = tx.feelsLike(round(v.apparent));
+  $("feels-like").textContent = tx.realTemp(round(v.temperature));
   $("humidity").textContent = typeof v.humidity === "number" ? `${round(v.humidity)} %` : "—";
   $("wind").textContent = `${round(v.wind)} km/h`;
   $("rain").textContent = rain === null || rain === undefined ? "—" : `${round(rain)} %`;
-  const rainLabel = v.isSlot ? tx.rainSlot : tx.rain;
+  const rainLabel = v.isSlot ? tx.rainSlot : v.isAt ? tx.rainHour : tx.rain;
   $("label-rain").textContent = rainLabel;
   $("stat-rain").title = rainLabel;
   $("weather").hidden = false;
+}
+
+/* F16: today's hours, from now to 23:00, with the feels-like temperature.
+   Tapping an hour = "I run at that time". Hidden while a Train2Run
+   session is shown (F14): that session is for another moment. */
+function renderHours() {
+  const box = $("hours");
+  const w = state.weather;
+  const h = w && w.hourly;
+  if (!w || state.slot || !h || !Array.isArray(h.time) || !Array.isArray(h.apparent_temperature)) {
+    box.hidden = true;
+    return;
+  }
+  const tx = t();
+  const day = today();
+  const nowHour = parseInt(String(w.current.time || "").slice(11, 13), 10);
+  const buttons = [];
+  const add = (value, label, code, isDay, apparent) => {
+    const [description, emoji] = describeWeather(code, isDay);
+    const feels = round(apparent);
+    const button = make("button", "hour");
+    button.type = "button";
+    button.dataset.hour = value;
+    button.setAttribute("aria-pressed", String((state.hour || "") === value));
+    button.setAttribute("aria-label", `${label}, ${description}, ${tx.feelsLike(feels)}`);
+    const pic = make("span", "hour-emoji", emoji);
+    pic.setAttribute("aria-hidden", "true");
+    button.append(make("span", "hour-time", label), pic, make("span", "hour-feels", `${feels}°`));
+    buttons.push(button);
+  };
+  add("", tx.now, w.current.weather_code, w.current.is_day, w.current.apparent_temperature);
+  h.time.forEach((time, i) => {
+    const hour = parseInt(String(time).slice(11, 13), 10);
+    if (String(time).slice(0, 10) !== day || !(hour > nowHour)) return; // later today only
+    if (typeof h.apparent_temperature[i] !== "number") return;
+    add(String(time).slice(11, 16), tx.hourLabel(hour), h.weather_code ? h.weather_code[i] : null,
+      h.is_day ? h.is_day[i] === 1 : true, h.apparent_temperature[i]);
+  });
+  $("hours-list").replaceChildren(...buttons);
+  $("hours-label").textContent = tx.hoursLabel;
+  box.hidden = false;
+}
+
+function chooseHour(value) {
+  state.hour = value || null;
+  for (const button of $("hours-list").querySelectorAll("[data-hour]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.hour === (value || "")));
+  }
+  renderWeather();
+  renderOutfit();
 }
 
 // Keep the pill on one line: shrink its text a little if it's too wide,
@@ -558,27 +675,205 @@ function renderOutfit() {
   } else {
     pill.textContent = tx.feelsLike(feels);
   }
-  const container = $("outfit-groups");
-  container.replaceChildren();
-  for (const key of Outfit.GROUP_ORDER) {
-    const items = outfit[key];
-    if (!items || items.length === 0) continue; // empty groups are hidden
-
-    const group = make("div", "group");
-    const list = make("ul");
-    for (const item of items) {
-      const li = make("li");
-      li.append(icon(Outfit.ITEM_ICON[item], "icon item-icon"), make("span", "", tx.items[item]));
-      list.appendChild(li);
-    }
-    group.append(make("h3", "", tx.groups[key]), list);
-    container.appendChild(group);
+  // F16: an hour chosen in the strip starts the pill, e.g. "18 h · Ressenti 4 °C"
+  if (v.isAt && !v.isSlot) {
+    pill.textContent = `${tx.hourLabel(parseInt(state.hour, 10))} · ${pill.textContent}`;
   }
+
+  // F17: three sections. Top and Bottom (socks included) as cards,
+  // Accessories (head, hands, arm sleeves) as chips on one line.
+  const sections = outfitSections(outfit);
+  const all = [...sections.top, ...sections.bottom, ...sections.extras];
+  if (!all.includes(state.openItem)) state.openItem = null;
+  const blocks = [];
+  for (const key of ["top", "bottom"]) {
+    if (sections[key].length === 0) continue; // an empty section is hidden
+    blocks.push(sectionBlock(tx.sections[key], sections[key].map(pieceCard)));
+  }
+  if (sections.extras.length > 0) {
+    const chips = make("div", "extras");
+    chips.append(...sections.extras.map(pieceChip));
+    const block = sectionBlock(tx.sections.extras, [chips]);
+    // The products of an open accessory go under the whole line of chips
+    if (sections.extras.includes(state.openItem)) {
+      const box = make("div", "extras-products");
+      box.appendChild(productsPanel(state.openItem));
+      block.appendChild(box);
+    }
+    blocks.push(block);
+  }
+  $("outfit-groups").replaceChildren(...blocks);
   $("outfit").hidden = false;
   $("fuel").hidden = false; // the Fuel2Run link comes with the outfit
   $("fuel-link").href = fuelHref(); // F13: passes the temperature and session type
   fitPill(); // must run once the card is visible, to measure it
   renderTips(outfit, v);
+}
+
+/* =========================================================
+   F17: clothing cards and Fusion products
+   ========================================================= */
+// The outfit's pieces in three sections; the rules (outfit.js) don't change
+function outfitSections(groups) {
+  const top = groups.top.filter((item) => item !== "armSleeves");
+  return {
+    top,
+    bottom: [...groups.bottom, ...groups.feet], // socks belong to every outfit: with the bottom
+    extras: [...groups.head, ...groups.hands, ...groups.top.filter((item) => item === "armSleeves")],
+  };
+}
+
+function sectionBlock(title, children) {
+  const block = make("div", "outfit-section");
+  block.append(make("h3", "section-title", title), ...children);
+  return block;
+}
+
+// Makes a card or chip open its products (when Fusion sells that piece).
+// Cards get an arrow; chips don't (no room on a phone line): their
+// green outline shows which one is open.
+function makeOpener(node, item, withArrow = true) {
+  const open = state.openItem === item;
+  node.type = "button";
+  node.dataset.item = item;
+  node.setAttribute("aria-expanded", String(open));
+  node.setAttribute("aria-controls", `products-${item}`);
+  if (withArrow) node.appendChild(icon("chevron", "icon piece-arrow"));
+}
+
+// A card: icon, name, and (when Fusion sells it) an arrow that opens 4 products
+function pieceCard(item) {
+  const tx = t();
+  const shop = SHOP.items[item];
+  const card = make("div", "piece");
+  const head = make(shop ? "button" : "div", "piece-head");
+  head.append(icon(Outfit.ITEM_ICON[item], "icon item-icon"), make("span", "piece-name", tx.items[item]));
+  card.appendChild(head);
+  if (!shop) return card; // nothing at Fusion
+  makeOpener(head, item);
+  if (state.openItem === item) card.appendChild(productsPanel(item));
+  return card;
+}
+
+// An accessory chip: same, smaller; its products open under the whole line
+function pieceChip(item) {
+  const tx = t();
+  const shop = SHOP.items[item];
+  const chip = make(shop ? "button" : "span", "piece-chip");
+  chip.append(icon(Outfit.ITEM_ICON[item], "icon item-icon"), make("span", "", tx.items[item]));
+  if (shop) makeOpener(chip, item, false); // gloves: plain, nothing at Fusion
+  return chip;
+}
+
+function rangeUrl(range) {
+  return `${SHOP.base}/collections/${range}`;
+}
+
+function productsPanel(item) {
+  const tx = t();
+  const shop = SHOP.items[item];
+  const panel = make("div", "products");
+  panel.id = `products-${item}`;
+  const status = make("p", "products-status", tx.shopLoading);
+  status.setAttribute("role", "status");
+  const grid = make("div", "products-grid");
+  const all = make("a", "products-all");
+  all.href = rangeUrl(shop.ranges[0]);
+  all.target = "_blank";
+  all.rel = "noopener";
+  all.append(make("span", "", tx.shopAll), icon("external"));
+  panel.append(status, grid, all);
+
+  loadProducts(item).then((products) => {
+    if (products.length === 0) {
+      status.textContent = tx.shopEmpty;
+      return;
+    }
+    status.remove();
+    grid.replaceChildren(...products.map(productCard));
+  }).catch(() => {
+    // The shop can't be reached: the link to the range stays
+    status.textContent = tx.shopError;
+  });
+  return panel;
+}
+
+function productCard(p) {
+  const link = make("a", "product");
+  link.href = p.url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  if (p.image) {
+    const img = make("img", "product-img");
+    img.src = p.image;
+    img.alt = ""; // the name is just below
+    img.loading = "lazy";
+    link.appendChild(img);
+  } else {
+    link.appendChild(make("span", "product-img"));
+  }
+  link.appendChild(make("span", "product-name", p.name));
+  if (p.price !== null) link.appendChild(make("span", "product-price", formatPrice(p.price)));
+  return link;
+}
+
+function formatPrice(n) {
+  return new Intl.NumberFormat(state.lang === "fr" ? "fr-FR" : "en-IE", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+  }).format(n);
+}
+
+// Products are loaded once per piece, only when its card is first opened
+const productCache = new Map();
+
+function loadProducts(item) {
+  if (!productCache.has(item)) {
+    const shop = SHOP.items[item];
+    const answers = shop.ranges.map((range) => getJson(`${SHOP.base}/collections/${range}/products.json?limit=30`));
+    const promise = Promise.all(answers)
+      .then((data) => pickProducts(data, shop))
+      .catch((error) => {
+        productCache.delete(item); // try again next time
+        throw error;
+      });
+    productCache.set(item, promise);
+  }
+  return productCache.get(item);
+}
+
+// In stock only, one per model (not the men's and the women's version side by side),
+// taking turns between ranges (e.g. singlets and sports bras)
+function pickProducts(answers, { keep, skip }) {
+  const lists = answers.map((answer) =>
+    (answer && Array.isArray(answer.products) ? answer.products : []).filter((p) =>
+      p && typeof p.title === "string" && typeof p.handle === "string" &&
+      Array.isArray(p.variants) && p.variants.some((variant) => variant && variant.available) &&
+      !SHOP_SKIP.test(p.title) && !SHOP_SKIP.test(p.handle) &&
+      (!keep || keep.test(p.title)) && (!skip || !skip.test(p.title))));
+  const picked = [];
+  const models = new Set();
+  const longest = Math.max(0, ...lists.map((list) => list.length));
+  for (let i = 0; i < longest && picked.length < SHOP.perPiece; i++) {
+    for (const list of lists) {
+      const p = list[i];
+      if (!p || picked.length >= SHOP.perPiece) continue;
+      const name = p.title.replace(/^(mens|womens|men's|women's|unisex)\s+/i, "").trim();
+      if (models.has(name.toLowerCase())) continue;
+      models.add(name.toLowerCase());
+      const prices = p.variants.filter((variant) => variant && variant.available)
+        .map((variant) => parseFloat(variant.price)).filter(Number.isFinite);
+      const src = p.images && p.images[0] && typeof p.images[0].src === "string" ? p.images[0].src : "";
+      picked.push({
+        name,
+        url: `${SHOP.base}/products/${encodeURIComponent(p.handle)}`,
+        price: prices.length ? Math.min(...prices) : null,
+        image: src.startsWith("https://") ? `${src}${src.includes("?") ? "&" : "?"}width=300` : null,
+      });
+    }
+  }
+  return picked;
 }
 
 // F10: up to 3 short tips, in order of priority (see PRD "Tips rules", outfit.js)
@@ -646,6 +941,7 @@ function renderResults() {
   $("welcome").hidden = Boolean(state.weather) || Boolean(busy);
 
   renderSlot();
+  renderHours();
   if (!state.weather) {
     $("weather").hidden = true;
     $("outfit").hidden = true;
@@ -701,6 +997,8 @@ async function showPlace(placePromise, searchId, note = null) {
 
     state.place = place;
     state.weather = weather;
+    state.hour = null; // F16: each new search starts at "now"
+    state.openItem = null;
     setMessage(note);
     if (!place.isMyLocation) addRecent(place); // my position is never saved
     renderResults();
@@ -809,6 +1107,20 @@ function init() {
   $("btn-location").hidden = !("geolocation" in navigator);
   $("btn-location").addEventListener("click", () => searchMyLocation());
   $("welcome-location").addEventListener("click", () => searchMyLocation());
+
+  // F16: choose the hour of my run
+  $("hours-list").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-hour]");
+    if (button) chooseHour(button.dataset.hour);
+  });
+
+  // F17: open or close a clothing card's products (one at a time)
+  $("outfit-groups").addEventListener("click", (event) => {
+    const head = event.target.closest("button[data-item]");
+    if (!head) return;
+    state.openItem = state.openItem === head.dataset.item ? null : head.dataset.item;
+    renderOutfit();
+  });
 
   // F6: recent cities
   $("recent-list").addEventListener("click", (event) => {

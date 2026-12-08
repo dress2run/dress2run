@@ -88,6 +88,11 @@
           <li id="stat-wind"><span class="icon" data-icon="wind"></span><span class="visually-hidden" id="label-wind"></span> <b id="wind"></b></li>
           <li id="stat-rain"><span class="icon" data-icon="umbrella"></span><span class="visually-hidden" id="label-rain"></span> <b id="rain"></b></li>
         </ul>
+        <!-- F16: today hour by hour (feels-like); tap an hour = the time of my run -->
+        <div class="hours" id="hours" hidden>
+          <span class="visually-hidden" id="hours-label"></span>
+          <div class="hours-list" id="hours-list" role="group" aria-labelledby="hours-label"></div>
+        </div>
       </section>
 
       <!-- F3: running outfit -->
@@ -100,7 +105,8 @@
             <p class="band" id="outfit-band"></p>
           </div>
         </div>
-        <div class="groups" id="outfit-groups"></div>
+        <!-- F17: one card per piece of clothing; a card opens 4 Fusion products -->
+        <div class="pieces" id="outfit-groups"></div>
       </section>
 
       <!-- F10: tips (hydration, nutrition, weather), only when relevant -->
